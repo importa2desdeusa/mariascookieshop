@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maria's Cookies | Homemade stuffed cookies in St. Cloud, FL</title>
+<meta name="description" content="Homemade stuffed cookies, mixed by hand and baked fresh every week in St. Cloud, Florida. Local delivery and USPS shipping anywhere in the U.S.">
+<meta property="og:title" content="Maria's Cookies">
+<meta property="og:description" content="Homemade stuffed cookies, mixed by hand in St. Cloud, FL. Local delivery and shipping nationwide.">
+<meta property="og:image" content="https://mariascookieshop.com/logo.jpg">
+<link rel="icon" href="logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,800;1,9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--cream:#FBF3EC;--brown:#3A2418;--red:#B3262E;--green:#2F5D3A;--green2:#3E7A4C;--gold:#E9B44C;--peach:#F7D9C4;--muted:#6B5446;--line:#EBDDD0}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--cream);color:var(--brown);font-family:Inter,system-ui,sans-serif}
+  a{color:var(--brown)}
+  .wrap{max-width:520px;margin:0 auto;background:var(--cream);overflow:hidden}
+  .serif{font-family:Fraunces,serif;font-weight:800}
+  .topbar{background:var(--red);color:#fff;font-size:12px;font-weight:600;padding:9px 16px;text-align:center;line-height:1.4}
+  header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)}
+  .brand{display:flex;align-items:center;gap:8px;text-decoration:none}
+  .brand img{width:40px;height:40px;border-radius:50%;object-fit:cover}
+  .brand span{font-size:22px;letter-spacing:-.5px}
+  .cart{display:flex;align-items:center;justify-content:center;width:44px;height:44px}
+  .garland{display:block;width:100%;height:auto}
+  .btn{display:inline-block;text-decoration:none;font-weight:600;font-size:15px;padding:14px 22px;border-radius:999px;text-align:center}
+  .btn-dark{background:var(--brown);color:var(--cream)}
+  .btn-line{border:1.5px solid var(--brown);color:var(--brown);padding:13px 22px}
+  .btn-light{background:var(--cream);color:var(--brown);font-weight:700}
+  .card-peach{margin:16px 16px 0;padding:16px;background:var(--peach);border-radius:20px;display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+  .chip{font-size:11px;font-weight:700;padding:6px 10px;border-radius:999px;border:1.5px solid var(--brown);background:#fff;white-space:nowrap}
+  .hero{padding:20px 16px 32px;display:flex;flex-direction:column;gap:16px;text-align:center}
+  .photo{width:100%;border-radius:20px;background:var(--peach);display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .photo img{width:100%;height:100%;object-fit:cover}
+  .pill{align-self:center;background:var(--brown);color:var(--cream);font-size:11px;font-weight:700;letter-spacing:1.5px;padding:6px 12px;border-radius:999px}
+  .script{font-family:Fraunces,serif;font-style:italic;font-weight:600;font-size:20px;color:var(--red)}
+  h1{margin:0;font-size:36px;line-height:1.05;letter-spacing:-1px}
+  h2{margin:0;font-size:30px;line-height:1.1;text-align:center}
+  .lead{margin:0;font-size:15px;line-height:1.5;color:var(--muted)}
+  .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .nomixer{margin:0 16px 24px;padding:20px 16px 24px;background:var(--brown);border:4px solid var(--red);color:var(--cream);border-radius:24px;text-align:center;display:flex;flex-direction:column;gap:10px}
+  .nomixer .eyebrow{font-size:11px;font-weight:700;letter-spacing:2px;color:var(--peach)}
+  .nomixer h2{font-size:34px;line-height:1.05}
+  .nomixer p{margin:0;font-size:15px;line-height:1.5}
+  section.block{padding:32px 16px;display:flex;flex-direction:column;gap:12px}
+  .box{display:flex;gap:12px;align-items:center;background:#fff;border-radius:18px;padding:12px;text-decoration:none;color:var(--brown)}
+  .box .thumb{width:84px;height:84px;flex:none;border-radius:12px;background:var(--peach);overflow:hidden;display:flex;align-items:center;justify-content:center}
+  .box .thumb img{width:100%;height:100%;object-fit:cover}
+  .box .info{display:flex;flex-direction:column;gap:4px;flex:1}
+  .box .name{font-weight:700;font-size:16px}
+  .box .sub{font-size:13px;color:var(--muted)}
+  .box .go{font-size:13px;font-weight:700;white-space:nowrap}
+  .box.dark{background:var(--brown);color:var(--cream)}
+  .box.dark .sub{color:var(--line)}
+  .box.dark .tag{font-size:11px;font-weight:700;letter-spacing:1.5px;color:var(--peach)}
+  .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .single{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--brown)}
+  .single .photo{aspect-ratio:1/1;border-radius:16px}
+  .single .n{font-weight:700;font-size:14px}
+  .single .p{font-size:14px;color:var(--muted)}
+  .how div{display:flex;flex-direction:column;gap:4px;padding:14px 0;border-top:1px solid var(--line)}
+  .how div:last-child{border-bottom:1px solid var(--line)}
+  .how b{font-weight:700}
+  .how span{font-size:14px;color:var(--muted);line-height:1.5}
+  .faq{background:#fff;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+  .faq b{font-size:15px}
+  .faq span{font-size:14px;color:var(--muted);line-height:1.5}
+  footer{background:var(--brown);color:var(--cream);padding:32px 20px;display:flex;flex-direction:column;gap:14px;align-items:center;text-align:center}
+  footer img{width:72px;height:72px;border-radius:50%;object-fit:cover}
+  footer .small{font-size:12px;color:var(--line)}
+  footer .legal{font-size:11px;line-height:1.5;color:#D9C6B6}
+  footer a{color:var(--cream)}
+  .cookie-ico{display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">Baked fresh every week in St. Cloud, FL</div>
+
+  <header>
+    <span style="width:44px"></span>
+    <a class="brand" href="/">
+      <img src="logo.jpg" alt="Maria's Cookies logo">
+      <span class="serif">Maria's Cookies</span>
+    </a>
+    <a class="cart" href="https://mariascookieshop.square.site/s/order" aria-label="Order online">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3A2418" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+    </a>
+  </header>
+
+  <svg class="garland" aria-hidden="true" viewBox="0 0 390 60">
+    <path d="M-5 6 Q 48.75 42 97.5 6 T 195 6 T 292.5 6 T 395 6" stroke="#2F5D3A" stroke-width="12" fill="none" stroke-linecap="round"/>
+    <path d="M-5 6 Q 48.75 42 97.5 6 T 195 6 T 292.5 6 T 395 6" stroke="#3E7A4C" stroke-width="5" fill="none" stroke-dasharray="2 6" stroke-linecap="round"/>
+    <g><line x1="48.75" y1="24" x2="48.75" y2="34" stroke="#B8692E" stroke-width="1.5"/><rect x="45.75" y="31" width="6" height="4" fill="#B8692E"/><circle cx="48.75" cy="43" r="9" fill="#B3262E"/><circle cx="45.75" cy="40" r="2.5" fill="#fff" opacity=".55"/></g>
+    <g><line x1="146.25" y1="24" x2="146.25" y2="34" stroke="#B8692E" stroke-width="1.5"/><rect x="143.25" y="31" width="6" height="4" fill="#B8692E"/><circle cx="146.25" cy="43" r="9" fill="#B3262E"/><circle cx="143.25" cy="40" r="2.5" fill="#fff" opacity=".55"/></g>
+    <g><line x1="243.75" y1="24" x2="243.75" y2="34" stroke="#B8692E" stroke-width="1.5"/><rect x="240.75" y="31" width="6" height="4" fill="#B8692E"/><circle cx="243.75" cy="43" r="9" fill="#B3262E"/><circle cx="240.75" cy="40" r="2.5" fill="#fff" opacity=".55"/></g>
+    <g><line x1="341.25" y1="24" x2="341.25" y2="34" stroke="#B8692E" stroke-width="1.5"/><rect x="338.25" y="31" width="6" height="4" fill="#B8692E"/><circle cx="341.25" cy="43" r="9" fill="#B3262E"/><circle cx="338.25" cy="40" r="2.5" fill="#fff" opacity=".55"/></g>
+    <circle cx="0" cy="7" r="3" fill="#E9B44C"/><circle cx="97.5" cy="7" r="3" fill="#E9B44C"/><circle cx="195" cy="7" r="3" fill="#E9B44C"/><circle cx="292.5" cy="7" r="3" fill="#E9B44C"/><circle cx="390" cy="7" r="3" fill="#E9B44C"/>
+  </svg>
+
+  <section class="card-peach" aria-label="How to get your cookies">
+    <span class="serif" style="font-size:20px;line-height:1.2">Delivered to your door</span>
+    <div class="chips">
+      <span class="chip">Local delivery by DoorDash</span>
+      <span class="chip">USPS shipping nationwide</span>
+    </div>
+  </section>
+
+  <section class="hero">
+    <div class="photo" style="aspect-ratio:1/1"><img src="logo.jpg" alt="Maria's Cookies"></div>
+    <span class="pill">HOLIDAY SEASON</span>
+    <div style="display:flex;justify-content:center"><svg aria-hidden="true" width="64" height="38" viewBox="0 0 40 24"><path d="M20 14 C 12 4, 4 6, 2 10 C 6 10, 6 14, 10 14 C 8 18, 14 20, 20 14Z" fill="#2F5D3A"/><path d="M20 14 C 28 4, 36 6, 38 10 C 34 10, 34 14, 30 14 C 32 18, 26 20, 20 14Z" fill="#3E7A4C"/><circle cx="17" cy="16" r="3.2" fill="#B3262E"/><circle cx="23" cy="16" r="3.2" fill="#B3262E"/><circle cx="20" cy="11.5" r="3.2" fill="#B3262E"/></svg></div>
+    <span class="script">Merry &amp; sweet</span>
+    <h1 class="serif">Homemade stuffed cookies, mixed by hand</h1>
+    <p class="lead">Thick, gooey and generously filled. New flavors every week, made at home in St. Cloud.</p>
+    <div class="row">
+      <a class="btn btn-dark" href="https://mariascookieshop.square.site/s/order">Order now</a>
+      <a class="btn btn-line" href="#boxes">See boxes</a>
+    </div>
+  </section>
+
+  <section class="nomixer">
+    <span class="eyebrow">THE MARIA'S WAY</span>
+    <h2 class="serif">No mixer. Ever.</h2>
+    <p>Every batch is mixed by hand, one bowl at a time. Nothing industrial, just real ingredients and a lot of love.</p>
+  </section>
+
+  <section class="block" id="boxes">
+    <div style="display:flex;justify-content:center"><svg aria-hidden="true" width="40" height="24" viewBox="0 0 40 24"><path d="M20 14 C 12 4, 4 6, 2 10 C 6 10, 6 14, 10 14 C 8 18, 14 20, 20 14Z" fill="#2F5D3A"/><path d="M20 14 C 28 4, 36 6, 38 10 C 34 10, 34 14, 30 14 C 32 18, 26 20, 20 14Z" fill="#3E7A4C"/><circle cx="17" cy="16" r="3.2" fill="#B3262E"/><circle cx="23" cy="16" r="3.2" fill="#B3262E"/><circle cx="20" cy="11.5" r="3.2" fill="#B3262E"/></svg></div>
+    <h2 class="serif" style="margin-bottom:4px">Our boxes</h2>
+    <a class="box" href="https://mariascookieshop.square.site/s/order?cs=true&cst=custom&item=PRNYIMU2AJ76BLW3TQQL6JMD">
+      <div class="thumb"><img src="logo.jpg" alt=""></div>
+      <div class="info"><span class="name">Box of 3 stuffed cookies</span><span class="sub">Local delivery</span><b>$14</b></div>
+      <span class="go">Order &rsaquo;</span>
+    </a>
+    <a class="box" href="https://mariascookieshop.square.site/s/order?cs=true&cst=custom&item=4QGDNN4N64JALTIDDBIH3UME">
+      <div class="thumb"><img src="logo.jpg" alt=""></div>
+      <div class="info"><span class="name">Box of 6 stuffed cookies</span><span class="sub">Local delivery or USPS shipping</span><b>$26</b></div>
+      <span class="go">Order &rsaquo;</span>
+    </a>
+    <a class="box dark" href="https://mariascookieshop.square.site/s/order?cs=true&cst=custom&item=WQ3W22RIKS24FKAZIA4TFE3J">
+      <div class="thumb"><img src="logo.jpg" alt=""></div>
+      <div class="info"><span class="tag">BEST VALUE</span><span class="name">Box of 12 stuffed cookies</span><span class="sub">Local delivery or USPS shipping</span><b>$50</b></div>
+      <span class="go">Order &rsaquo;</span>
+    </a>
+  </section>
+
+  <section class="block" style="padding-top:8px">
+    <h2 class="serif">Rather pick them one by one?</h2>
+    <div class="grid2">
+      <a class="single" href="https://mariascookieshop.square.site/s/order?cs=true&cst=custom&item=GOA2P2Q7MSDXABNHVBTBXZAF">
+        <div class="photo"><img src="logo.jpg" alt=""></div>
+        <span class="n">Stuffed cookie</span><span class="p">$5.00 &middot; this week's flavors</span>
+      </a>
+      <a class="single" href="https://mariascookieshop.square.site/s/order?cs=true&cst=custom&item=YRR5HX4CP23K2Q6NNTFFN7UM">
+        <div class="photo"><img src="logo.jpg" alt=""></div>
+        <span class="n">Classic cookie</span><span class="p">$2.00</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="block how">
+    <h2 class="serif" style="margin-bottom:6px">How you get them</h2>
+    <div><b>Local delivery by DoorDash</b><span>A driver brings them to your door, every day from 10 AM to 9 PM.</span></div>
+    <div><b>USPS shipping</b><span>Boxes of 6 and 12, anywhere in the U.S. Ships Monday to Thursday. Friday and weekend orders ship Monday.</span></div>
+  </section>
+
+  <section class="block">
+    <div style="display:flex;justify-content:center"><svg aria-hidden="true" width="40" height="24" viewBox="0 0 40 24"><path d="M20 14 C 12 4, 4 6, 2 10 C 6 10, 6 14, 10 14 C 8 18, 14 20, 20 14Z" fill="#2F5D3A"/><path d="M20 14 C 28 4, 36 6, 38 10 C 34 10, 34 14, 30 14 C 32 18, 26 20, 20 14Z" fill="#3E7A4C"/><circle cx="17" cy="16" r="3.2" fill="#B3262E"/><circle cx="23" cy="16" r="3.2" fill="#B3262E"/><circle cx="20" cy="11.5" r="3.2" fill="#B3262E"/></svg></div>
+    <h2 class="serif" style="margin-bottom:6px">Everything you need to know</h2>
+    <div class="faq"><b>When are they baked?</b><span>Fresh every week. What you see in the shop is this week's batch.</span></div>
+    <div class="faq"><b>Until when can I order?</b><span>Each week's flavors are available while they last. When one sells out, it shows as sold out.</span></div>
+    <div class="faq"><b>How long do they keep?</b><span>Up to 7 days fresh at room temperature, in their sealed wrap.</span></div>
+    <div class="faq"><b>Can I freeze them?</b><span>Yes. Freeze them well wrapped for up to 1 month. Warm them 10 to 15 seconds in the microwave and they taste fresh-baked.</span></div>
+    <div class="faq"><b>What allergens do they have?</b><span>Every cookie has a label listing ingredients and allergens.</span></div>
+  </section>
+
+  <svg class="garland" aria-hidden="true" viewBox="0 0 390 60">
+    <path d="M-5 6 Q 48.75 42 97.5 6 T 195 6 T 292.5 6 T 395 6" stroke="#2F5D3A" stroke-width="12" fill="none" stroke-linecap="round"/>
+    <path d="M-5 6 Q 48.75 42 97.5 6 T 195 6 T 292.5 6 T 395 6" stroke="#3E7A4C" stroke-width="5" fill="none" stroke-dasharray="2 6" stroke-linecap="round"/>
+    <g><line x1="48.75" y1="24" x2="48.75" y2="34" stroke="#B8692E" stroke-width="1.5"/><rect x="45.75" y="31" width="6" height="4" fill="#B8692E"/><circle cx="48.75" cy="43" r="9" fill="#B3262E"/></g>
+    <g><line x1="146.25" y1="24" x2="146.25" y2="34" stroke="#B8692E" stroke-width="1.5"/><rect x="143.25" y="31" width="6" height="4" fill="#B8692E"/><circle cx="146.25" cy="43" r="9" fill="#B3262E"/></g>
+    <g><line x1="243.75" y1="24" x2="243.75" y2="34" stroke="#B8692E" stroke-width="1.5"/><rect x="240.75" y="31" width="6" height="4" fill="#B8692E"/><circle cx="243.75" cy="43" r="9" fill="#B3262E"/></g>
+    <g><line x1="341.25" y1="24" x2="341.25" y2="34" stroke="#B8692E" stroke-width="1.5"/><rect x="338.25" y="31" width="6" height="4" fill="#B8692E"/><circle cx="341.25" cy="43" r="9" fill="#B3262E"/></g>
+    <circle cx="0" cy="7" r="3" fill="#E9B44C"/><circle cx="97.5" cy="7" r="3" fill="#E9B44C"/><circle cx="195" cy="7" r="3" fill="#E9B44C"/><circle cx="292.5" cy="7" r="3" fill="#E9B44C"/><circle cx="390" cy="7" r="3" fill="#E9B44C"/>
+  </svg>
+
+  <footer>
+    <img src="logo.jpg" alt="Maria's Cookies logo">
+    <span class="serif" style="font-size:26px">Maria's Cookies</span>
+    <span style="font-size:14px;color:var(--line)">St. Cloud, Florida</span>
+    <a class="btn btn-light" href="https://mariascookieshop.square.site/s/order">Order now</a>
+    <a class="small" href="https://www.instagram.com/mariascookies.shop/">Instagram @mariascookies.shop</a>
+    <span class="small">Secure checkout by Square: card, Apple Pay and Google Pay</span>
+    <span class="legal">Maria's Cookies is a home bakery operating under Florida's Cottage Food Law (Florida Statute 500.80). Made in a cottage food operation that is not subject to Florida's food safety regulations.</span>
+  </footer>
+
+</div>
+</body>
+</html>
