@@ -1,5 +1,5 @@
 // Maria's Cookies app: keeps the page available offline, always tries fresh first.
-const CACHE = 'marias-cookies-v1';
+const CACHE = 'marias-cookies-v2';
 const FILES = ['/', '/index.html', '/logo.jpg', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'];
 
 self.addEventListener('install', e => {
