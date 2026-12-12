@@ -1,0 +1,21 @@
+{
+  "name": "Maria's Cookies",
+  "short_name": "Maria's Cookies",
+  "description": "Homemade stuffed cookies, mixed by hand in St. Cloud, FL. Local delivery and USPS shipping nationwide.",
+  "id": "/",
+  "start_url": "/?source=app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FBF3EC",
+  "theme_color": "#B3262E",
+  "categories": ["food", "shopping"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Order now", "url": "https://mariascookieshop.square.site/s/order", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

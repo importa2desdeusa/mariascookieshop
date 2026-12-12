@@ -9,6 +9,13 @@
 <meta property="og:description" content="Homemade stuffed cookies, mixed by hand in St. Cloud, FL. Local delivery and shipping nationwide.">
 <meta property="og:image" content="https://mariascookieshop.com/logo.jpg">
 <link rel="icon" href="logo.jpg">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#B3262E">
+<link rel="apple-touch-icon" href="/icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Maria's Cookies">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,800;1,9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -75,6 +82,13 @@
   footer .legal{font-size:11px;line-height:1.5;color:#D9C6B6}
   footer a{color:var(--cream)}
   .cookie-ico{display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px}
+  .install{display:none;margin:12px 16px 0;padding:12px 14px;background:#fff;border:1.5px solid var(--brown);border-radius:18px;align-items:center;gap:12px}
+  .install.show{display:flex}
+  .install img{width:44px;height:44px;border-radius:12px;flex:none}
+  .install .t{flex:1;display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--muted);line-height:1.35}
+  .install .t b{font-size:15px;color:var(--brown)}
+  .install .go{background:var(--red);color:#fff;border:0;font:700 14px Inter,sans-serif;padding:10px 16px;border-radius:999px;cursor:pointer}
+  .install .x{background:none;border:0;font-size:20px;color:var(--muted);cursor:pointer;padding:4px;line-height:1}
 </style>
 </head>
 <body>
@@ -92,6 +106,13 @@
       <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3A2418" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
     </a>
   </header>
+
+  <div class="install" id="install" role="region" aria-label="Get the app">
+    <img src="/icons/icon-192.png" alt="">
+    <div class="t"><b>Get the Maria's Cookies app</b><span id="install-msg">Order faster from your home screen.</span></div>
+    <button class="go" id="install-btn" type="button">Install</button>
+    <button class="x" id="install-x" type="button" aria-label="Close">&times;</button>
+  </div>
 
   <svg class="garland" aria-hidden="true" viewBox="0 0 390 60">
     <path d="M-5 6 Q 48.75 42 97.5 6 T 195 6 T 292.5 6 T 395 6" stroke="#2F5D3A" stroke-width="12" fill="none" stroke-linecap="round"/>
@@ -201,5 +222,21 @@
   </footer>
 
 </div>
+<script>
+(function(){
+  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js');});}
+  var box=document.getElementById('install'),btn=document.getElementById('install-btn'),msg=document.getElementById('install-msg'),x=document.getElementById('install-x');
+  var standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  var closed=false;try{closed=localStorage.getItem('mc-install-closed')==='1';}catch(e){}
+  if(standalone||closed)return;
+  var prompt=null;
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();prompt=e;box.classList.add('show');});
+  var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  if(ios){msg.textContent='Tap the Share button, then "Add to Home Screen".';btn.style.display='none';box.classList.add('show');}
+  btn.addEventListener('click',function(){if(!prompt)return;prompt.prompt();prompt.userChoice.then(function(){box.classList.remove('show');prompt=null;});});
+  window.addEventListener('appinstalled',function(){box.classList.remove('show');});
+  x.addEventListener('click',function(){box.classList.remove('show');try{localStorage.setItem('mc-install-closed','1');}catch(e){}});
+})();
+</script>
 </body>
 </html>
