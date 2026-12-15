@@ -120,7 +120,7 @@
   function canShip() { return cart.every(function (i) { return product(i.sku).ships; }); }
   function fee() { return method === 'usps' ? store.uspsFee : store.deliveryFee; }
   function field(id, label, auto, extra) {
-    return '<label class="mc-f' + (extra && extra.half ? ' half' : '') + '">' + label + '<input id="mc-' + id + '" name="' + id + '" autocomplete="' + auto + '" ' + (extra && extra.attr || '') + (extra && extra.opt ? '' : ' required') + '></label>';
+    return '<label class="mc-f' + (extra && extra.half ? ' half' : '') + '"' + (extra && extra.hide ? ' hidden' : '') + '><span>' + label + (extra && extra.opt ? '' : ' <i aria-hidden="true">*</i>') + '</span><input id="mc-' + id + '" name="' + id + '" autocomplete="' + auto + '" ' + (extra && extra.attr || '') + (extra && (extra.opt || extra.hide) ? '' : ' required') + '><small class="mc-fe" id="mc-' + id + '-e"></small></label>';
   }
   function showCheckout() {
     var local = store.deliveryFee !== null, usps = canShip();
@@ -130,8 +130,9 @@
     open('Checkout', '<form id="mc-form" novalidate><div id="mc-fields">' +
       opt('delivery', 'Local delivery', local ? usd(store.deliveryFee) + ' · every day, 10 AM to 9 PM' : 'Opens soon', local) +
       opt('usps', 'USPS shipping', usps ? usd(store.uspsFee) + ' · anywhere in the U.S.' : 'For boxes of 6 and 12 only', usps) +
-      '<div class="mc-grid">' + field('name', 'Full name', 'name') + field('email', 'Email', 'email', { attr: 'type="email" inputmode="email"' }) + field('phone', 'Phone', 'tel', { attr: 'type="tel"' }) +
-      field('address', 'Street address', 'address-line1') + field('unit', 'Apt or unit (optional)', 'address-line2', { opt: 1 }) + field('city', 'City', 'address-level2') +
+      '<p class="mc-note" style="margin:14px 0 0"><i class="mc-star">*</i> Required</p><div class="mc-grid">' + field('name', 'Full name', 'name') + field('email', 'Email', 'email', { attr: 'type="email" inputmode="email"' }) + field('phone', 'Phone', 'tel', { attr: 'type="tel"' }) +
+      field('address', 'Street address', 'address-line1') + '<fieldset class="mc-home"><legend>Is it a house or an apartment? <i aria-hidden="true">*</i></legend><label><input type="radio" name="home" value="house" required> House</label><label><input type="radio" name="home" value="apt" required> Apartment or unit</label><small class="mc-fe" id="mc-home-e"></small></fieldset>' +
+      field('unit', 'Apt or unit number', 'address-line2', { hide: 1 }) + field('city', 'City', 'address-level2') +
       field('state', 'State', 'address-level1', { half: 1, attr: 'maxlength="2" value="FL"' }) + field('zip', 'ZIP code', 'postal-code', { half: 1, attr: 'inputmode="numeric" maxlength="10"' }) +
       field('notes', 'Notes for us (optional)', 'off', { opt: 1, attr: 'maxlength="500"' }) + '</div></div>' +
       '<b class="mc-lab">Card</b><div id="mc-card"></div>' +
@@ -171,12 +172,29 @@
     $('mc-err').textContent = msg; $('mc-pay').disabled = !!stop; totals();
     $('mc-err').scrollIntoView({ block: 'nearest' });
   }
+  // Shows the problem under the field; returns true when the field is fine.
+  function check(i) {
+    var id = i.name, e = $('mc-' + id + '-e');
+    if (!e) return true;
+    var v = i.value.trim(), m = '';
+    if (i.type === 'radio') m = $('mc-form').querySelector('[name=' + i.name + ']:checked') ? '' : 'Please choose one';
+    else if (i.required && !v) m = 'Required';
+    else if (id === 'name' && !/\S\s+\S/.test(v)) m = 'Enter your first and last name';
+    else if (id === 'email' && !/^\S+@\S+\.\S+$/.test(v)) m = 'Check your email address';
+    else if (id === 'phone' && v.replace(/\D/g, '').replace(/^1/, '').length !== 10) m = 'Enter a 10-digit phone number';
+    else if (id === 'state' && !/^[a-z]{2}$/i.test(v)) m = 'Use 2 letters, like FL';
+    else if (id === 'zip' && !/^\d{5}(-\d{4})?$/.test(v)) m = 'Enter a 5-digit ZIP code';
+    e.textContent = m; i.classList.toggle('bad', !!m); i.setAttribute('aria-invalid', !!m); i.setAttribute('aria-describedby', e.id);
+    return !m;
+  }
   async function pay() {
     if (busy || !card) return;
-    var f = $('mc-form'), bad = Array.from(f.querySelectorAll('input')).find(function (i) { return !i.checkValidity(); });
-    if (bad) { $('mc-err').textContent = 'Please check: ' + (bad.parentNode.firstChild.textContent || 'the form') + '.'; return bad.focus(); }
+    var first = null;
+    Array.from($('mc-form').querySelectorAll('input')).forEach(function (i) { if (!check(i) && !first) first = i; });
+    if (first) { $('mc-err').textContent = 'Please fill in the fields marked in red.'; first.focus(); return first.scrollIntoView({ block: 'center' }); }
     busy = true; $('mc-fields').inert = true; $('mc-err').textContent = ''; $('mc-pay').disabled = true; $('mc-pay').textContent = 'Processing…';
     var c = {}; ['name', 'email', 'phone', 'address', 'unit', 'city', 'state', 'zip', 'notes'].forEach(function (k) { c[k] = $('mc-' + k).value.trim(); });
+    if (!$('mc-unit').required) c.unit = '';
     var total = subtotal() + fee(), names = c.name.split(/\s+/), t;
     try {
       t = await card.tokenize({ amount: (total / 100).toFixed(2), currencyCode: 'USD', intent: 'CHARGE', customerInitiated: true, sellerKeyedIn: false,
@@ -226,7 +244,15 @@
     else if (a === 'checkout') showCheckout();
     else if (a === 'cart') showCart();
   });
-  root.addEventListener('change', function (e) { if (e.target.name === 'method') { method = e.target.value; totals(); } });
+  root.addEventListener('change', function (e) { 
+    var i = e.target;
+    if (i.name === 'method') { method = i.value; totals(); }
+    else if (i.name === 'home') {
+      var u = $('mc-unit'); u.required = i.value === 'apt'; u.closest('.mc-f').hidden = !u.required;
+      $('mc-home-e').textContent = ''; root.querySelectorAll('[name=home]').forEach(function (x) { x.classList.remove('bad'); }); if (u.required) u.focus();
+    } else if (i.form && i.form.id === 'mc-form') check(i);
+  });
+  root.addEventListener('input', function (e) { if (e.target.classList.contains('bad') && e.target.type !== 'radio') check(e.target); });
   root.addEventListener('submit', function (e) { e.preventDefault(); pay(); });
   document.addEventListener('keydown', function (e) {
     if (!$('mc-back').classList.contains('show')) return;

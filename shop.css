@@ -53,3 +53,15 @@
 .mc-step .nudge{animation:mc-nudge .5s 2}
 @keyframes mc-nudge{50%{background:var(--red);color:#fff;transform:scale(1.15)}}
 @media (prefers-reduced-motion:reduce){.mc-step .nudge{animation:none;background:var(--peach)}}
+.mc-f[hidden]{display:none}
+.mc-f i,.mc-home i,.mc-star{font-style:normal;color:var(--red)}
+.mc-fe{color:var(--red);font-size:13px;font-weight:600}
+.mc-fe:empty{display:none}
+.mc-f input.bad{border-color:var(--red);background:#FFF3F1}
+.mc-home{grid-column:1/-1;border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.mc-home legend{font-size:13px;font-weight:600;padding:0;margin-bottom:6px}
+.mc-home label{flex:1;display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:12px;font-size:15px;cursor:pointer}
+.mc-home label:has(:checked){border-color:var(--red)}
+.mc-home label:has(.bad){border-color:var(--red);background:#FFF3F1}
+.mc-home input{width:18px;height:18px;margin:0;accent-color:var(--red)}
+.mc-home .mc-fe{flex-basis:100%}
