@@ -48,3 +48,8 @@
   .mc-head{padding:22px 18px 16px 28px}
   .mc-body{padding:20px 28px 32px}
 }
+.mc-go.wait{background:var(--peach);color:var(--brown)}
+.mc-panel button,.mc-opt{touch-action:manipulation}
+.mc-step .nudge{animation:mc-nudge .5s 2}
+@keyframes mc-nudge{50%{background:var(--red);color:#fff;transform:scale(1.15)}}
+@media (prefers-reduced-motion:reduce){.mc-step .nudge{animation:none;background:var(--peach)}}
