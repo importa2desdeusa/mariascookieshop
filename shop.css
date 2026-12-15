@@ -1,0 +1,50 @@
+.cart{position:relative}
+#cart-count{position:absolute;top:0;right:0;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--red);color:#fff;font-size:12px;font-weight:700;line-height:20px;text-align:center}
+#cart-count[hidden]{display:none}
+.mc-back{position:fixed;inset:0;background:rgba(58,36,24,.55);display:none;align-items:flex-end;justify-content:center;z-index:60}
+.mc-back.show{display:flex}
+.mc-panel{background:var(--cream);width:100%;max-height:92vh;max-height:92dvh;border-radius:24px 24px 0 0;display:flex;flex-direction:column;outline:0}
+.mc-head{display:flex;align-items:center;justify-content:space-between;padding:16px 12px 12px 20px;border-bottom:1px solid var(--line)}
+.mc-head h3{margin:0;font-family:Fraunces,serif;font-weight:800;font-size:24px;line-height:1.15}
+.mc-x{width:44px;height:44px;flex:none;border:0;background:none;font-size:28px;line-height:1;color:var(--brown);cursor:pointer}
+.mc-body{overflow:auto;padding:16px 20px calc(24px + env(safe-area-inset-bottom))}
+.mc-note{margin:0 0 12px;font-size:14px;line-height:1.5;color:var(--muted)}
+.mc-note.c{text-align:center;margin:12px 0 0}
+.mc-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.mc-row>span:first-child{display:flex;flex-direction:column;gap:3px;min-width:0}
+.mc-row small,.mc-opt small{font-size:13px;color:var(--muted);line-height:1.4}
+.mc-row em{font-style:normal;font-size:14px;font-weight:600}
+.mc-step{display:flex;align-items:center;flex:none}
+.mc-step button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--brown);background:#fff;color:var(--brown);font-size:20px;line-height:1;cursor:pointer}
+.mc-step button:disabled{opacity:.3;cursor:default}
+.mc-step i{font-style:normal;font-weight:700;min-width:34px;text-align:center}
+.mc-foot{position:sticky;bottom:calc(-24px - env(safe-area-inset-bottom));background:var(--cream);padding:14px 0;display:flex;flex-direction:column;gap:10px;font-size:14px;font-weight:600;text-align:center}
+.mc-go{display:block;width:100%;min-height:52px;border:0;border-radius:999px;background:var(--red);color:#fff;font:700 16px Inter,sans-serif;cursor:pointer;padding:14px 20px}
+.mc-go:disabled{background:var(--line);color:var(--muted);cursor:default}
+.mc-alt{display:block;width:100%;text-align:center;border:0;background:none;color:var(--brown);font:600 15px Inter,sans-serif;text-decoration:underline;padding:14px;cursor:pointer}
+.mc-sum{display:flex;justify-content:space-between;padding:12px 0;font-weight:700;font-size:18px}
+.mc-sum.s{font-weight:400;font-size:15px;padding:4px 0}
+#mc-total{margin-top:14px}
+.mc-opt{display:flex;align-items:center;gap:12px;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;cursor:pointer}
+.mc-opt:has(input:checked){border-color:var(--red)}
+.mc-opt:has(input:disabled){opacity:.55;cursor:default}
+.mc-opt input{width:20px;height:20px;accent-color:var(--red);flex:none}
+.mc-opt span{display:flex;flex-direction:column;gap:2px}
+.mc-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.mc-f{grid-column:1/-1;font-size:13px;font-weight:600;display:flex;flex-direction:column;gap:5px}
+.mc-f.half{grid-column:auto}
+.mc-f input{width:100%;font:400 16px Inter,sans-serif;color:var(--brown);padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff}
+.mc-f input:focus{outline:2px solid var(--red);outline-offset:0}
+.mc-lab{display:block;font-size:13px;margin-bottom:6px}
+#mc-card{min-height:90px}
+.mc-err{margin:8px 0;color:var(--red);font-size:14px;font-weight:600;min-height:1.2em}
+.mc-ok{text-align:center}
+.mc-ok img{width:120px;border-radius:50%}
+.mc-ok .serif{font-size:26px;margin:12px 0 4px}
+.mc-ok .mc-go{margin-top:16px}
+@media (min-width:900px){
+  .mc-back{align-items:stretch;justify-content:flex-end}
+  .mc-panel{max-width:480px;max-height:none;border-radius:28px 0 0 28px}
+  .mc-head{padding:22px 18px 16px 28px}
+  .mc-body{padding:20px 28px 32px}
+}
