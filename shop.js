@@ -72,19 +72,27 @@
     }
     var total = store.flavors.reduce(function (a, f) { return a + Math.max(0, left(f.id)); }, 0);
     if (total < p.cookies) return open(p.name, '<p class="mc-note">Sold out for this week. A new batch is coming soon.</p>');
+    // A box opens already filled, spread evenly over the flavors in stock; a single cookie only if there is one flavor.
+    var open_ = store.flavors.filter(function (f) { return left(f.id) > 0; });
+    if (p.cookies > 1 || open_.length === 1) {
+      for (var k = 0, n = 0; n < p.cookies; k++) {
+        var f = open_[k % open_.length];
+        if ((pick.n[f.id] || 0) < left(f.id)) { pick.n[f.id] = (pick.n[f.id] || 0) + 1; n++; }
+      }
+    }
     drawPick();
   }
   function picked() { return Object.keys(pick.n).reduce(function (a, k) { return a + pick.n[k]; }, 0); }
   function drawPick() {
     var p = product(pick.sku), n = picked(), done = n === p.cookies, y = n ? $('mc-body').scrollTop : 0;
-    open(p.name, '<p class="mc-note">' + (p.cookies > 1 ? 'Mix and match ' + p.cookies + ' cookies from this week\'s flavors.' : 'Pick this week\'s flavor.') + '</p>' +
+    open(p.name, '<p class="mc-note">' + (p.cookies === 1 ? 'Pick this week\'s flavor.' : 'One box with ' + p.cookies + ' cookies inside, ready to go.' + (store.flavors.length > 1 ? ' Want to swap a flavor? Tap \u2212 on one and + on another.' : '')) + '</p>' +
       store.flavors.map(function (f) {
         var q = pick.n[f.id] || 0, l = left(f.id);
         return '<div class="mc-row"><span><b>' + esc(f.name) + '</b>' + (l <= 0 ? '<small>Sold out</small>' : l <= 6 ? '<small>Only ' + l + ' left</small>' : '') + '</span>' +
           '<span class="mc-step"><button type="button" data-act="less" data-id="' + f.id + '" aria-label="Remove one ' + esc(f.name) + '"' + (q ? '' : ' disabled') + '>&minus;</button><i>' + q + '</i>' +
           '<button type="button" data-act="more" data-id="' + f.id + '" aria-label="Add one ' + esc(f.name) + '"' + (done || q >= l ? ' disabled' : '') + '>+</button></span></div>';
       }).join('') +
-      '<div class="mc-foot"><span aria-live="polite">' + n + ' of ' + p.cookies + ' chosen</span><button class="mc-go' + (done ? '' : ' wait') + '" type="button" data-act="add">' + (done ? 'Add to cart &middot; ' + usd(p.price_cents) : 'Choose ' + (p.cookies - n) + (n ? ' more' : p.cookies > 1 ? ' cookies' : ' flavor')) + '</button></div>');
+      '<div class="mc-foot"><span aria-live="polite">' + (p.cookies === 1 ? '' : done ? '1 box &middot; ' + p.cookies + ' cookies' : n + ' of ' + p.cookies + ' cookies in your box') + '</span><button class="mc-go' + (done ? '' : ' wait') + '" type="button" data-act="add">' + (done ? (p.cookies > 1 ? 'Add box to cart' : 'Add to cart') + ' &middot; ' + usd(p.price_cents) : 'Choose ' + (p.cookies - n) + (n ? ' more' : p.cookies > 1 ? ' cookies' : ' flavor')) + '</button></div>');
     $('mc-body').scrollTop = y;
   }
   function key(i) { return i.sku + '|' + i.flavors.map(function (f) { return f.id + ':' + f.count; }).sort().join(); }
