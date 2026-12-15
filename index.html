@@ -98,6 +98,80 @@
   .sheet .n{width:28px;height:28px;flex:none;border-radius:50%;background:var(--red);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}
   .sheet .ico{display:inline-flex;vertical-align:middle;margin:0 2px}
   .sheet .ok{align-self:stretch;background:var(--brown);color:var(--cream);border:0;font:700 15px Inter,sans-serif;padding:14px;border-radius:999px;cursor:pointer}
+  .singles{padding-top:8px!important}
+  .nav,.garland-wide{display:none}
+  @media (min-width:900px){
+    html{scroll-behavior:smooth}
+    .wrap{max-width:none;display:flex;flex-direction:column;--side:max(40px,calc((100% - 1120px)/2))}
+    .wrap>*{flex:none}
+    .topbar{font-size:14px;padding:10px 24px}
+    header{padding:16px var(--side)}
+    header>span:first-child{display:none}
+    .brand{gap:12px}
+    .brand img{width:52px;height:52px}
+    .brand span{font-size:28px}
+    .nav{display:flex;gap:36px;margin-left:auto;margin-right:24px}
+    .nav a{text-decoration:none;font-weight:600;font-size:16px;padding:10px 0}
+    .nav a:hover{color:var(--red)}
+    .install,.install.show{display:none}
+    svg.garland{display:none}
+    .garland-wide{display:block;height:60px;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22390%22 height=%2260%22 viewBox=%220 0 390 60%22%3E%3Cpath d=%22M0 6 Q 48.75 42 97.5 6 Q 146.25 42 195 6 Q 243.75 42 292.5 6 Q 341.25 42 390 6%22 stroke=%22%232F5D3A%22 stroke-width=%2212%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M0 6 Q 48.75 42 97.5 6 Q 146.25 42 195 6 Q 243.75 42 292.5 6 Q 341.25 42 390 6%22 stroke=%22%233E7A4C%22 stroke-width=%225%22 fill=%22none%22 stroke-dasharray=%222 6%22 stroke-linecap=%22round%22/%3E%3Cg%3E%3Cline x1=%2248.75%22 y1=%2224%22 x2=%2248.75%22 y2=%2234%22 stroke=%22%23B8692E%22 stroke-width=%221.5%22/%3E%3Crect x=%2245.75%22 y=%2231%22 width=%226%22 height=%224%22 fill=%22%23B8692E%22/%3E%3Ccircle cx=%2248.75%22 cy=%2243%22 r=%229%22 fill=%22%23B3262E%22/%3E%3Ccircle cx=%2245.75%22 cy=%2240%22 r=%222.5%22 fill=%22%23fff%22 opacity=%22.55%22/%3E%3C/g%3E%3Cg%3E%3Cline x1=%22146.25%22 y1=%2224%22 x2=%22146.25%22 y2=%2234%22 stroke=%22%23B8692E%22 stroke-width=%221.5%22/%3E%3Crect x=%22143.25%22 y=%2231%22 width=%226%22 height=%224%22 fill=%22%23B8692E%22/%3E%3Ccircle cx=%22146.25%22 cy=%2243%22 r=%229%22 fill=%22%23B3262E%22/%3E%3Ccircle cx=%22143.25%22 cy=%2240%22 r=%222.5%22 fill=%22%23fff%22 opacity=%22.55%22/%3E%3C/g%3E%3Cg%3E%3Cline x1=%22243.75%22 y1=%2224%22 x2=%22243.75%22 y2=%2234%22 stroke=%22%23B8692E%22 stroke-width=%221.5%22/%3E%3Crect x=%22240.75%22 y=%2231%22 width=%226%22 height=%224%22 fill=%22%23B8692E%22/%3E%3Ccircle cx=%22243.75%22 cy=%2243%22 r=%229%22 fill=%22%23B3262E%22/%3E%3Ccircle cx=%22240.75%22 cy=%2240%22 r=%222.5%22 fill=%22%23fff%22 opacity=%22.55%22/%3E%3C/g%3E%3Cg%3E%3Cline x1=%22341.25%22 y1=%2224%22 x2=%22341.25%22 y2=%2234%22 stroke=%22%23B8692E%22 stroke-width=%221.5%22/%3E%3Crect x=%22338.25%22 y=%2231%22 width=%226%22 height=%224%22 fill=%22%23B8692E%22/%3E%3Ccircle cx=%22341.25%22 cy=%2243%22 r=%229%22 fill=%22%23B3262E%22/%3E%3Ccircle cx=%22338.25%22 cy=%2240%22 r=%222.5%22 fill=%22%23fff%22 opacity=%22.55%22/%3E%3C/g%3E%3Ccircle cx=%220%22 cy=%227%22 r=%223%22 fill=%22%23E9B44C%22/%3E%3Ccircle cx=%2297.5%22 cy=%227%22 r=%223%22 fill=%22%23E9B44C%22/%3E%3Ccircle cx=%22195%22 cy=%227%22 r=%223%22 fill=%22%23E9B44C%22/%3E%3Ccircle cx=%22292.5%22 cy=%227%22 r=%223%22 fill=%22%23E9B44C%22/%3E%3Ccircle cx=%22390%22 cy=%227%22 r=%223%22 fill=%22%23E9B44C%22/%3E%3C/svg%3E") repeat-x center top}
+    .hero{order:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,42%);column-gap:clamp(32px,5vw,72px);row-gap:18px;align-content:center;padding:40px var(--side) 56px;text-align:left;justify-items:start;grid-template-rows:1fr auto auto auto auto auto 1fr}
+    .hero .photo{grid-column:2;grid-row:1/-1;align-self:center;border-radius:32px}
+    .hero>*{grid-column:1}
+    .hero .pill{grid-row:2;align-self:auto;justify-self:start;font-size:12px}
+    .hero>div:not(.photo):not(.row){display:none!important}
+    .hero .script{grid-row:3;font-size:28px}
+    .hero h1{grid-row:4;font-size:clamp(46px,4.6vw,64px);line-height:1.04;text-wrap:balance;letter-spacing:-2px}
+    .hero .lead{grid-row:5;font-size:19px;max-width:30em}
+    .hero .row{grid-row:6;justify-content:flex-start;margin-top:10px}
+    .btn{font-size:17px;padding:17px 32px;transition:transform .15s}
+    .btn-line{padding:15.5px 32px}
+    .btn:hover{transform:translateY(-2px)}
+    .card-peach{order:0;margin:0;border-radius:0;padding:22px var(--side);flex-direction:row;justify-content:center;gap:28px}
+    .card-peach .serif{font-size:24px!important}
+    .chip{font-size:14px;padding:9px 16px}
+    .hero{order:-1}.topbar,header,.garland-top{order:-2}
+    .nomixer{margin:72px var(--side) 0;padding:56px 40px 60px;border-radius:32px;gap:14px;align-items:center}
+    .nomixer .eyebrow{font-size:13px}
+    .nomixer h2{font-size:60px}
+    .nomixer p{font-size:19px;max-width:34em}
+    section.block{padding:80px var(--side) 0;gap:24px}
+    section.block h2{font-size:44px}
+    .singles{padding-top:80px!important}
+    #boxes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+    #boxes>div,#boxes>h2{grid-column:1/-1}
+    #boxes>div{margin-bottom:-12px}
+    .box{flex-direction:column;align-items:stretch;padding:16px;border-radius:26px;gap:16px;transition:transform .15s}
+    .box:hover,.single:hover{transform:translateY(-4px)}
+    .box .thumb{width:100%;height:auto;aspect-ratio:4/3;border-radius:18px}
+    .box .info{gap:6px;padding:0 6px}
+    .box .name{font-size:20px}
+    .box .sub{font-size:15px}
+    .box b{font-size:24px;margin-top:auto}
+    .box .go{font-size:16px;text-align:center;padding:14px;border-radius:999px;background:var(--brown);color:var(--cream)}
+    .box.dark .go{background:var(--cream);color:var(--brown)}
+    .grid2{gap:24px;width:100%;max-width:730px;margin:0 auto}
+    .single{transition:transform .15s}
+    .single .photo{border-radius:26px;aspect-ratio:4/3}
+    .single .n{font-size:20px}
+    .single .p{font-size:17px}
+    .how{display:grid!important;grid-template-columns:1fr 1fr}
+    .how h2{grid-column:1/-1}
+    .how div,.how div:last-child{border:0;background:var(--peach);border-radius:26px;padding:28px 30px;gap:8px}
+    .how b{font-size:20px}
+    .how span{font-size:16px;color:var(--brown)}
+    #faq>*{width:100%;max-width:760px;margin-left:auto;margin-right:auto}
+    #faq{gap:14px}
+    .faq{padding:22px 26px;border-radius:20px}
+    .faq b{font-size:18px}
+    .faq span{font-size:16px}
+    .garland-foot{margin-top:72px}
+    footer{padding:56px var(--side) 48px}
+    footer img{width:96px;height:96px}
+    footer .small{font-size:15px}
+    footer .legal{font-size:13px;max-width:60em}
+  }
 </style>
 </head>
 <body>
@@ -111,6 +185,11 @@
       <img src="logo.jpg" alt="Maria's Cookies logo">
       <span class="serif">Maria's Cookies</span>
     </a>
+    <nav class="nav" aria-label="Main">
+      <a href="#boxes">Boxes</a>
+      <a href="#delivery">Delivery</a>
+      <a href="#faq">Questions</a>
+    </nav>
     <a class="cart" href="https://mariascookieshop.square.site/s/order" aria-label="Order online">
       <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3A2418" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
     </a>
@@ -123,9 +202,10 @@
     <button class="x" id="install-x" type="button" aria-label="Close">&times;</button>
   </div>
 
+  <div class="garland-wide garland-top" aria-hidden="true"></div>
   <svg class="garland" aria-hidden="true" viewBox="0 0 390 60">
-    <path d="M-5 6 Q 48.75 42 97.5 6 T 195 6 T 292.5 6 T 395 6" stroke="#2F5D3A" stroke-width="12" fill="none" stroke-linecap="round"/>
-    <path d="M-5 6 Q 48.75 42 97.5 6 T 195 6 T 292.5 6 T 395 6" stroke="#3E7A4C" stroke-width="5" fill="none" stroke-dasharray="2 6" stroke-linecap="round"/>
+    <path d="M0 6 Q 48.75 42 97.5 6 Q 146.25 42 195 6 Q 243.75 42 292.5 6 Q 341.25 42 390 6" stroke="#2F5D3A" stroke-width="12" fill="none" stroke-linecap="round"/>
+    <path d="M0 6 Q 48.75 42 97.5 6 Q 146.25 42 195 6 Q 243.75 42 292.5 6 Q 341.25 42 390 6" stroke="#3E7A4C" stroke-width="5" fill="none" stroke-dasharray="2 6" stroke-linecap="round"/>
     <g><line x1="48.75" y1="24" x2="48.75" y2="34" stroke="#B8692E" stroke-width="1.5"/><rect x="45.75" y="31" width="6" height="4" fill="#B8692E"/><circle cx="48.75" cy="43" r="9" fill="#B3262E"/><circle cx="45.75" cy="40" r="2.5" fill="#fff" opacity=".55"/></g>
     <g><line x1="146.25" y1="24" x2="146.25" y2="34" stroke="#B8692E" stroke-width="1.5"/><rect x="143.25" y="31" width="6" height="4" fill="#B8692E"/><circle cx="146.25" cy="43" r="9" fill="#B3262E"/><circle cx="143.25" cy="40" r="2.5" fill="#fff" opacity=".55"/></g>
     <g><line x1="243.75" y1="24" x2="243.75" y2="34" stroke="#B8692E" stroke-width="1.5"/><rect x="240.75" y="31" width="6" height="4" fill="#B8692E"/><circle cx="243.75" cy="43" r="9" fill="#B3262E"/><circle cx="240.75" cy="40" r="2.5" fill="#fff" opacity=".55"/></g>
@@ -180,7 +260,7 @@
     </a>
   </section>
 
-  <section class="block" style="padding-top:8px">
+  <section class="block singles">
     <h2 class="serif">Rather pick them one by one?</h2>
     <div class="grid2">
       <a class="single" href="https://mariascookieshop.square.site/s/order?cs=true&cst=custom&item=GOA2P2Q7MSDXABNHVBTBXZAF">
@@ -194,13 +274,13 @@
     </div>
   </section>
 
-  <section class="block how">
+  <section class="block how" id="delivery">
     <h2 class="serif" style="margin-bottom:6px">How you get them</h2>
     <div><b>Local delivery by DoorDash</b><span>A driver brings them to your door, every day from 10 AM to 9 PM.</span></div>
     <div><b>USPS shipping</b><span>Boxes of 6 and 12, anywhere in the U.S. Ships Monday to Thursday. Friday and weekend orders ship Monday.</span></div>
   </section>
 
-  <section class="block">
+  <section class="block" id="faq">
     <div style="display:flex;justify-content:center"><svg aria-hidden="true" width="40" height="24" viewBox="0 0 40 24"><path d="M20 14 C 12 4, 4 6, 2 10 C 6 10, 6 14, 10 14 C 8 18, 14 20, 20 14Z" fill="#2F5D3A"/><path d="M20 14 C 28 4, 36 6, 38 10 C 34 10, 34 14, 30 14 C 32 18, 26 20, 20 14Z" fill="#3E7A4C"/><circle cx="17" cy="16" r="3.2" fill="#B3262E"/><circle cx="23" cy="16" r="3.2" fill="#B3262E"/><circle cx="20" cy="11.5" r="3.2" fill="#B3262E"/></svg></div>
     <h2 class="serif" style="margin-bottom:6px">Everything you need to know</h2>
     <div class="faq"><b>When are they baked?</b><span>Fresh every week. What you see in the shop is this week's batch.</span></div>
@@ -210,9 +290,10 @@
     <div class="faq"><b>What allergens do they have?</b><span>Every cookie has a label listing ingredients and allergens.</span></div>
   </section>
 
+  <div class="garland-wide garland-foot" aria-hidden="true"></div>
   <svg class="garland" aria-hidden="true" viewBox="0 0 390 60">
-    <path d="M-5 6 Q 48.75 42 97.5 6 T 195 6 T 292.5 6 T 395 6" stroke="#2F5D3A" stroke-width="12" fill="none" stroke-linecap="round"/>
-    <path d="M-5 6 Q 48.75 42 97.5 6 T 195 6 T 292.5 6 T 395 6" stroke="#3E7A4C" stroke-width="5" fill="none" stroke-dasharray="2 6" stroke-linecap="round"/>
+    <path d="M0 6 Q 48.75 42 97.5 6 Q 146.25 42 195 6 Q 243.75 42 292.5 6 Q 341.25 42 390 6" stroke="#2F5D3A" stroke-width="12" fill="none" stroke-linecap="round"/>
+    <path d="M0 6 Q 48.75 42 97.5 6 Q 146.25 42 195 6 Q 243.75 42 292.5 6 Q 341.25 42 390 6" stroke="#3E7A4C" stroke-width="5" fill="none" stroke-dasharray="2 6" stroke-linecap="round"/>
     <g><line x1="48.75" y1="24" x2="48.75" y2="34" stroke="#B8692E" stroke-width="1.5"/><rect x="45.75" y="31" width="6" height="4" fill="#B8692E"/><circle cx="48.75" cy="43" r="9" fill="#B3262E"/></g>
     <g><line x1="146.25" y1="24" x2="146.25" y2="34" stroke="#B8692E" stroke-width="1.5"/><rect x="143.25" y="31" width="6" height="4" fill="#B8692E"/><circle cx="146.25" cy="43" r="9" fill="#B3262E"/></g>
     <g><line x1="243.75" y1="24" x2="243.75" y2="34" stroke="#B8692E" stroke-width="1.5"/><rect x="240.75" y="31" width="6" height="4" fill="#B8692E"/><circle cx="243.75" cy="43" r="9" fill="#B3262E"/></g>
