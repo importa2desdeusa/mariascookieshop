@@ -180,3 +180,6 @@ a.mc-go.chat.alt{background:none;border:1.5px solid var(--brown);color:var(--bro
 .mc-few{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:14px}
 .mc-few button{min-height:52px;border:1.5px solid var(--line);border-radius:16px;background:#fff;color:var(--brown);font:700 20px var(--round);cursor:pointer}
 .mc-few [aria-checked=true]{background:var(--brown);border-color:var(--brown);color:var(--cream)}
+.mb-oven{background:var(--brown);color:var(--cream);border-radius:24px;padding:26px 20px;margin:10px 0 4px}
+.mb-oven h3{margin:0 0 8px;font-size:26px;line-height:1.15}
+.mb-oven p{margin:0 auto;font-size:16px;line-height:1.5;max-width:34em}

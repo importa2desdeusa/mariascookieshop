@@ -5,6 +5,8 @@
   var KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVtcHJuZWxsZmdwdWF2aWVtbXp4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNDAyNjMsImV4cCI6MjExMjkxNjI2M30.C6uRwiW0WjsDdzLkpzr5w1s_ti_p07ejERjJFg9HjBQ';
   // Pickup stays hidden until the state confirms in writing that it is allowed.
   var PICKUP_OPEN = false;
+  // The public page sells online only once real payments are on; until then orders come in by chat.
+  function shopOpen() { return /prueba/.test(location.pathname) || store.environment === 'production'; }
   var store = null, cart = [], card = null, gpay = null, apay = null, payReq = null, orderId = null, busy = false, method = null;
   try { method = localStorage.getItem('mc-method'); } catch (e) {}
   try { cart = JSON.parse(localStorage.getItem('mc-cart')) || []; } catch (e) {}
@@ -96,12 +98,13 @@
   function boxes() { return store.products.filter(function (p) { return p.has_flavors && (store.pickup ? p.cookies > 1 || method === 'pickup' : p.ships); }); }
   // Small orders are arranged by chat with Maria.
   var PHONE = '13213102575', few = 3;
-  function chatLinks() {
+  function chatLinks(text) {
     var HELLO = "Hi! I'd love to order " + few + (few > 1 ? ' cookies' : ' cookie') + ' and meet you in St. Cloud. Which flavors do you have, and when can we meet?';
+    HELLO = text || HELLO;
     return '<a class="mc-go chat" target="_blank" rel="noopener" href="https://wa.me/' + PHONE + '?text=' + encodeURIComponent(HELLO) + '">WhatsApp</a><a class="mc-go chat alt" href="sms:+' + PHONE + '?&body=' + encodeURIComponent(HELLO) + '">Text us</a>';
   }
   // Single cookies (pickup only) have no box to fill: any number goes.
-  function room(p) { return p.cookies > 1 ? p.cookies : 24; }
+  function room(p) { return p && p.cookies > 1 ? p.cookies : 24; }
   function tidyBox() {
     if (!store.pickup) method = 'usps'; else if (method !== 'usps') method = 'pickup';
     var p = box.sku && product(box.sku);
@@ -116,6 +119,8 @@
   }
   function drawMenu() {
     if (!store || !store.ready) { $('mc-menu').innerHTML = '<p class="lead">The shop is taking a short break. Please come back in a few minutes or write to us on Instagram @mariascookies.shop.</p>'; return; }
+    document.querySelectorAll('[data-cart]').forEach(function (c) { c.style.visibility = shopOpen() ? '' : 'hidden'; });
+    if (!shopOpen()) return drawClosed();
     tidyBox();
     var p = product(box.sku), n = sum(box.n), full = p.cookies > 1 ? n === p.cookies : n > 0;
     var open = Array.from(document.querySelectorAll('#mc-menu details[open]')).map(function (d) { return d.dataset.id; });
@@ -135,6 +140,15 @@
     var w = document.querySelector('[data-where]'); if (w) w.textContent = where();
     drawBar(p, n, full);
   }
+  function drawClosed() {
+    var w = document.querySelector('[data-where]'); if (w) w.textContent = where();
+    $('mc-menu').innerHTML = '<div class="mb-oven"><h3>A fresh batch is in the oven</h3><p>This week\'s flavors are coming out soon. Choose how many you want and write to us to save yours.</p></div>' +
+      '<div class="mb-sizes n3"><button class="mb-size" type="button" data-do="chat"><b>Meet us</b><strong>From $5</strong><span>in St. Cloud</span></button>' + store.products.filter(function (p) { return p.ships; }).map(function (b) {
+        return '<button class="mb-size" type="button" data-do="mail" data-sku="' + b.sku + '"><b>Box of ' + b.cookies + '</b><strong>$' + b.price_cents / 100 + '</strong><span>' + (b.ship_included ? 'Free shipping' : '+ $' + store.uspsFee / 100 + ' shipping') + '</span></button>';
+      }).join('') + '</div>';
+    bar.classList.remove('show'); document.body.classList.remove('has-bar');
+  }
+  var mail = null;
   function drawBar(p, n, full) {
     var items = cart.reduce(function (a, i) { return a + i.qty; }, 0), dots = '', one = p.cookies === 1;
     for (var i = 0; i < p.cookies && !one; i++) dots += '<i' + (i < n ? ' class="f"' : '') + '></i>';
@@ -164,6 +178,7 @@
     var a = b.dataset.do, id = b.dataset.id, bx = product(box.sku), size = room(bx);
     if (a === 'cart') return go('cart');
     if (a === 'chat') return go('chat');
+    if (a === 'mail') { mail = b.dataset.sku; return go('mail'); }
     if (a === 'how') setMethod(b.dataset.how);
     else if (a === 'size') box.sku = b.dataset.sku;
     else if (a === 'more') { if (sum(box.n) >= size) return nudge(); box.n[id] = (box.n[id] || 0) + 1; }
@@ -224,11 +239,17 @@
       '<div class="mc-chat">' + chatLinks() + '</div><p class="mc-note c">We will answer with the flavors, the time and the meeting point.</p>');
   };
 
+  views.mail = function () {
+    var p = product(mail), f = p.ship_included ? 0 : store.uspsFee;
+    draw('Box of ' + p.cookies + ' by mail', '<p class="mc-note">We ship by USPS ' + where() + '. Write to us, choose your flavors and we will send you a secure payment link.</p><div class="mc-sum s"><span>Box of ' + p.cookies + '</span><span>' + usd(p.price_cents) + '</span></div><div class="mc-sum s"><span>USPS shipping</span><span>' + (f ? usd(f) : 'Free') + '</span></div><div class="mc-sum"><span>Total</span><b>' + usd(p.price_cents + f) + '</b></div><div class="mc-chat">' +
+      chatLinks("Hi! I'd love a box of " + p.cookies + ' cookies shipped to me in Florida. Which flavors do you have this week?') + '</div>');
+  };
+
   // ---- shipping policy ----
   views.policy = function () {
     draw('Our policy', '<div class="mc-pol"><p>Short and clear. By placing an order, you agree to this.</p>' + [
       store.pickup ? ['Picking up', 'Pickup is by appointment in St. Cloud, every day from ' + (store.pickup ? hour(store.pickup.from) + ' to ' + hour(store.pickup.to) : '9 AM to 7 PM') + '. Choose your day and time at checkout and bring your order number. If you are running late or need another time, write to us that same day.'] : ['Meeting us in St. Cloud', 'Write to us by WhatsApp or text, (321) 310-2575, and we will agree on a day, a time and a meeting point in St. Cloud, where you come get your cookies. You pay before we meet. It has no shipping fee, and home delivery is by USPS only.'],
-      ['When boxes ship', 'Boxes leave Monday to Thursday, on the first shipping day after your order. Your cart shows the exact date. We pause on postal holidays.'],
+      ['When boxes ship', 'Boxes leave Monday to Thursday, on the first shipping day after your order. ' + (shopOpen() ? 'Your cart shows' : 'We will tell you') + ' the exact date. We pause on postal holidays.'],
       ['Where we ship', 'Boxes of 6 and 12 travel by USPS ' + where() + '. Shipping is ' + usd(store.uspsFee) + ' per order, and it is free with a box of 12.'],
       ['Your address', 'We print the label exactly as you type it, so please check it twice. If a box comes back because of a wrong or incomplete address, we can send it again with a new shipping fee.'],
       ['Delays', 'Once USPS has your box, its arrival depends on them. Weather and holidays can add days. If you need it for a special date, order early.'],
