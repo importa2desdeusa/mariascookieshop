@@ -141,3 +141,5 @@
   .mb-bar{left:50%;right:auto;transform:translateX(-50%);width:560px;bottom:20px;border:1px solid var(--line);border-radius:26px;padding:14px 22px 18px}
 }
 @media (prefers-reduced-motion:reduce){.mb-bar.nudge .mb-dots{animation:none}}
+.alg{order:9;margin:18px auto 0;max-width:640px;border:2px dotted var(--brown);border-radius:18px;padding:16px 18px;font-size:14px;line-height:1.5}
+.alg b{display:block;font:800 19px/1.2 Fraunces,serif;margin-bottom:6px}
