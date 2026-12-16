@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Maria's Cookies | Homemade stuffed cookies in St. Cloud, FL</title>
-<meta name="description" content="Homemade stuffed cookies, mixed by hand and baked fresh every week in St. Cloud, Florida. Local delivery and USPS shipping anywhere in the U.S.">
+<meta name="description" content="Homemade stuffed cookies, mixed by hand and baked fresh every week in St. Cloud, Florida. Shipped to your door.">
 <meta property="og:title" content="Maria's Cookies">
-<meta property="og:description" content="Homemade stuffed cookies, mixed by hand in St. Cloud, FL. Local delivery and shipping nationwide.">
+<meta property="og:description" content="Homemade stuffed cookies, mixed by hand in St. Cloud, FL.">
 <meta property="og:image" content="https://mariascookieshop.com/logo.jpg">
 <link rel="icon" href="/logo.jpg">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -131,7 +131,7 @@
     .card-peach{order:0;margin:0;border-radius:0;padding:22px var(--side);flex-direction:row;justify-content:center;gap:28px}
     .card-peach .serif{font-size:24px!important}
     .chip{font-size:14px;padding:9px 16px}
-    .hero{order:-1}.topbar,header,.garland-top{order:-2}
+    #menu{order:-1}.topbar,header,.install,.garland-top{order:-2}
     .nomixer{margin:72px var(--side) 0;padding:56px 40px 60px;border-radius:32px;gap:14px;align-items:center}
     .nomixer .eyebrow{font-size:13px}
     .nomixer h2{font-size:60px}
@@ -173,7 +173,7 @@
     footer .legal{font-size:13px;max-width:60em}
   }
 </style>
-<link rel="stylesheet" href="/shop.css?v=4">
+<link rel="stylesheet" href="/shop.css?v=5">
 <meta name="robots" content="noindex">
 </head>
 <body>
@@ -188,11 +188,11 @@
       <span class="serif">Maria's Cookies</span>
     </a>
     <nav class="nav" aria-label="Main">
-      <a href="#boxes">Boxes</a>
+      <a href="#menu">Menu</a>
       <a href="#delivery">Delivery</a>
       <a href="#faq">Questions</a>
     </nav>
-    <a class="cart" href="#boxes" data-cart role="button" aria-label="Open cart">
+    <a class="cart" href="#menu" data-cart role="button" aria-label="Open cart">
       <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3A2418" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span id="cart-count" hidden></span>
     </a>
   </header>
@@ -215,12 +215,10 @@
     <circle cx="0" cy="7" r="3" fill="#E9B44C"/><circle cx="97.5" cy="7" r="3" fill="#E9B44C"/><circle cx="195" cy="7" r="3" fill="#E9B44C"/><circle cx="292.5" cy="7" r="3" fill="#E9B44C"/><circle cx="390" cy="7" r="3" fill="#E9B44C"/>
   </svg>
 
-  <section class="card-peach" aria-label="How to get your cookies">
-    <span class="serif" style="font-size:20px;line-height:1.2">Delivered to your door</span>
-    <div class="chips">
-      <span class="chip">Local delivery by DoorDash</span>
-      <span class="chip">USPS shipping nationwide</span>
-    </div>
+  <section class="menu" id="menu" aria-label="This week's menu">
+    <h1 class="serif">This week's menu</h1>
+    <p class="lead">Pick your box. Tap your cookies.</p>
+    <div id="mc-menu"><p class="lead">Warming up the oven...</p></div>
   </section>
 
   <section class="hero">
@@ -228,12 +226,11 @@
     <span class="pill">HOLIDAY SEASON</span>
     <div style="display:flex;justify-content:center"><svg aria-hidden="true" width="64" height="38" viewBox="0 0 40 24"><path d="M20 14 C 12 4, 4 6, 2 10 C 6 10, 6 14, 10 14 C 8 18, 14 20, 20 14Z" fill="#2F5D3A"/><path d="M20 14 C 28 4, 36 6, 38 10 C 34 10, 34 14, 30 14 C 32 18, 26 20, 20 14Z" fill="#3E7A4C"/><circle cx="17" cy="16" r="3.2" fill="#B3262E"/><circle cx="23" cy="16" r="3.2" fill="#B3262E"/><circle cx="20" cy="11.5" r="3.2" fill="#B3262E"/></svg></div>
     <span class="script">Merry &amp; sweet</span>
-    <h1 class="serif">Homemade stuffed cookies, mixed by hand</h1>
+    <h2 class="serif big">Homemade stuffed cookies, mixed by hand</h2>
     <p class="lead">Thick, gooey and generously filled. New flavors every week, made at home in St. Cloud.</p>
     <div class="row">
-      <a class="btn btn-dark" href="#boxes" data-order>Order now</a>
-      <a class="btn btn-line" href="#boxes">See boxes</a>
-    </div>
+      <a class="btn btn-dark" href="#menu" data-order>Order now</a>
+      </div>
   </section>
 
   <section class="nomixer">
@@ -242,44 +239,10 @@
     <p>Every batch is mixed by hand, one bowl at a time. Nothing industrial, just real ingredients and a lot of love.</p>
   </section>
 
-  <section class="block" id="boxes">
-    <div style="display:flex;justify-content:center"><svg aria-hidden="true" width="40" height="24" viewBox="0 0 40 24"><path d="M20 14 C 12 4, 4 6, 2 10 C 6 10, 6 14, 10 14 C 8 18, 14 20, 20 14Z" fill="#2F5D3A"/><path d="M20 14 C 28 4, 36 6, 38 10 C 34 10, 34 14, 30 14 C 32 18, 26 20, 20 14Z" fill="#3E7A4C"/><circle cx="17" cy="16" r="3.2" fill="#B3262E"/><circle cx="23" cy="16" r="3.2" fill="#B3262E"/><circle cx="20" cy="11.5" r="3.2" fill="#B3262E"/></svg></div>
-    <h2 class="serif" style="margin-bottom:4px">Our boxes</h2>
-    <a class="box" href="#boxes" data-sku="box3">
-      <div class="thumb"><img src="/logo.jpg" alt=""></div>
-      <div class="info"><span class="name">Box of 3 stuffed cookies</span><span class="sub">Local delivery</span><b>$14</b></div>
-      <span class="go">Order &rsaquo;</span>
-    </a>
-    <a class="box" href="#boxes" data-sku="box6">
-      <div class="thumb"><img src="/logo.jpg" alt=""></div>
-      <div class="info"><span class="name">Box of 6 stuffed cookies</span><span class="sub">Local delivery or USPS shipping</span><b>$26</b></div>
-      <span class="go">Order &rsaquo;</span>
-    </a>
-    <a class="box dark" href="#boxes" data-sku="box12">
-      <div class="thumb"><img src="/logo.jpg" alt=""></div>
-      <div class="info"><span class="tag">BEST VALUE</span><span class="name">Box of 12 stuffed cookies</span><span class="sub">Local delivery or USPS shipping</span><b>$50</b></div>
-      <span class="go">Order &rsaquo;</span>
-    </a>
-  </section>
-
-  <section class="block singles">
-    <h2 class="serif">Rather pick them one by one?</h2>
-    <div class="grid2">
-      <a class="single" href="#boxes" data-sku="stuffed">
-        <div class="photo"><img src="/logo.jpg" alt=""></div>
-        <span class="n">Stuffed cookie</span><span class="p">$5.00 &middot; this week's flavors</span>
-      </a>
-      <a class="single" href="#boxes" data-sku="classic">
-        <div class="photo"><img src="/logo.jpg" alt=""></div>
-        <span class="n">Classic cookie</span><span class="p">$2.00</span>
-      </a>
-    </div>
-  </section>
-
   <section class="block how" id="delivery">
     <h2 class="serif" style="margin-bottom:6px">How you get them</h2>
-    <div><b>Local delivery by DoorDash</b><span>A driver brings them to your door, every day from 10 AM to 9 PM.</span></div>
-    <div><b>USPS shipping</b><span>Boxes of 6 and 12, anywhere in the U.S. Ships Monday to Thursday. Friday and weekend orders ship Monday.</span></div>
+    <div><b>USPS shipping</b><span>Boxes of 6 and 12, <span data-where>by mail</span>. Boxes leave Monday to Thursday, on the first shipping day after your order. The box of 12 ships free.</span></div>
+    <div><b>Shipping policy</b><span><a href="#policy" data-policy>Read it here</a> before you order. It is short, we promise.</span></div>
   </section>
 
   <section class="block" id="faq">
@@ -289,7 +252,7 @@
     <div class="faq"><b>Until when can I order?</b><span>Each week's flavors are available while they last. When one sells out, it shows as sold out.</span></div>
     <div class="faq"><b>How long do they keep?</b><span>Up to 7 days fresh at room temperature, in their sealed wrap.</span></div>
     <div class="faq"><b>Can I freeze them?</b><span>Yes. Freeze them well wrapped for up to 1 month. Warm them 10 to 15 seconds in the microwave and they taste fresh-baked.</span></div>
-    <div class="faq"><b>What allergens do they have?</b><span>Every cookie has a label listing ingredients and allergens.</span></div>
+    <div class="faq"><b>What allergens do they have?</b><span>Tap "Ingredients" on each flavor in the menu. Every cookie also has a label listing ingredients and allergens. They are all made in the same home kitchen.</span></div>
   </section>
 
   <div class="garland-wide garland-foot" aria-hidden="true"></div>
@@ -307,9 +270,9 @@
     <img src="/logo.jpg" alt="Maria's Cookies logo">
     <span class="serif" style="font-size:26px">Maria's Cookies</span>
     <span style="font-size:14px;color:var(--line)">St. Cloud, Florida</span>
-    <a class="btn btn-light" href="#boxes" data-order>Order now</a>
+    <a class="btn btn-light" href="#menu" data-order>Order now</a>
     <a class="small" href="https://www.instagram.com/mariascookies.shop/">Instagram @mariascookies.shop</a>
-    <span class="small">Secure checkout by Square: all major cards</span>
+    <span class="small">Secure checkout by Square</span>
     <span class="legal">Maria's Cookies is a home bakery operating under Florida's Cottage Food Law (Florida Statute 500.80). Made in a cottage food operation that is not subject to Florida's food safety regulations.</span>
   </footer>
 
@@ -354,6 +317,6 @@
   x.addEventListener('click',function(){box.classList.remove('show');try{localStorage.setItem('mc-install-closed','1');}catch(e){}});
 })();
 </script>
-<script src="/shop.js?v=4"></script>
+<script src="/shop.js?v=5"></script>
 </body>
 </html>

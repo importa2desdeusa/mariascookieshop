@@ -3,7 +3,7 @@
   var API = 'https://umprnellfgpuaviemmzx.supabase.co/functions/v1/checkout';
   // Public key: it only identifies the project, it gives no access to orders.
   var KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVtcHJuZWxsZmdwdWF2aWVtbXp4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNDAyNjMsImV4cCI6MjExMjkxNjI2M30.C6uRwiW0WjsDdzLkpzr5w1s_ti_p07ejERjJFg9HjBQ';
-  var store = null, cart = [], card = null, orderId = null, busy = false, method = null;
+  var store = null, cart = [], card = null, gpay = null, apay = null, payReq = null, orderId = null, busy = false, method = null;
   try { cart = JSON.parse(localStorage.getItem('mc-cart')) || []; } catch (e) {}
 
   function $(id) { return document.getElementById(id); }
@@ -44,105 +44,194 @@
 
   var root = document.createElement('div');
   root.innerHTML = '<div class="mc-back" id="mc-back"><div class="mc-panel" id="mc-panel" role="dialog" aria-modal="true" aria-labelledby="mc-title" tabindex="-1">' +
-    '<div class="mc-head"><h3 id="mc-title"></h3><button class="mc-x" type="button" data-act="close" aria-label="Close">&times;</button></div>' +
+    '<div class="mc-head"><button class="mc-x" id="mc-back-btn" type="button" data-act="back" aria-label="Back" hidden>&larr;</button><h3 id="mc-title"></h3><button class="mc-x" type="button" data-act="close" aria-label="Close">&times;</button></div>' +
     '<div class="mc-body" id="mc-body"></div></div></div>';
   document.body.appendChild(root);
-  var lastFocus = null;
-  function open(title, html) {
+  var bar = document.createElement('div');
+  bar.className = 'mb-bar'; bar.id = 'mb-bar'; document.body.appendChild(bar);
+
+  // Views live in a small stack tied to the browser history, so the phone's back button steps back instead of leaving the page.
+  var lastFocus = null, stack = [], done = false;
+  var views = {};
+  function draw(title, html) {
     if (!$('mc-back').classList.contains('show')) lastFocus = document.activeElement;
     $('mc-title').textContent = title; $('mc-body').innerHTML = html; $('mc-body').scrollTop = 0;
+    $('mc-back-btn').hidden = stack.length < 2 || done;
     $('mc-back').classList.add('show'); document.body.style.overflow = 'hidden'; $('mc-panel').focus();
   }
-  function dropCard() { if (card) { try { card.destroy(); } catch (e) {} card = null; } }
-  function close() {
-    if (busy) return;
-    dropCard(); $('mc-back').classList.remove('show'); document.body.style.overflow = '';
-    if (lastFocus) lastFocus.focus();
+  function dropCard() { [card, gpay, apay].forEach(function (c) { if (c) { try { c.destroy(); } catch (e) {} } }); card = gpay = apay = null; }
+  function hide() {
+    dropCard(); stack = []; done = false; $('mc-back').classList.remove('show'); document.body.style.overflow = '';
+    if (lastFocus) lastFocus.focus({ preventScroll: true });
+    drawMenu();
   }
+  function render() { dropCard(); if (!stack.length) return hide(); views[stack[stack.length - 1]](); }
+  function go(v) { stack.push(v); history.pushState({ mc: stack.length }, ''); render(); }
+  function back() { if (!busy && stack.length) history.back(); }
+  function close() { if (!busy && stack.length) history.go(-stack.length); }
+  window.addEventListener('popstate', function (e) {
+    var d = e.state && e.state.mc || 0;
+    if (busy) return history.pushState({ mc: stack.length }, '');
+    if (done) { hide(); if (d) history.go(-d); return; }
+    if (d >= stack.length) { if (d > stack.length) history.go(-d); return; }
+    stack.length = d; render();
+  });
+  if (history.state && history.state.mc) history.replaceState(null, '');
 
-  // ---- choose flavors ----
-  var pick = null;
-  function choose(sku) {
-    var p = product(sku);
-    if (!p) return;
-    pick = { sku: sku, n: {} };
-    if (!p.has_flavors) {
-      if (leftSku(sku) < 1) return open(p.name, '<p class="mc-note">Sold out for this week. A new batch is coming soon.</p>');
-      cart = add({ sku: sku, qty: 1, flavors: [] }); save(); return showCart();
-    }
-    var total = store.flavors.reduce(function (a, f) { return a + Math.max(0, left(f.id)); }, 0);
-    if (total < p.cookies) return open(p.name, '<p class="mc-note">Sold out for this week. A new batch is coming soon.</p>');
-    // A box opens already filled, spread evenly over the flavors in stock; a single cookie only if there is one flavor.
-    var open_ = store.flavors.filter(function (f) { return left(f.id) > 0; });
-    if (p.cookies > 1 || open_.length === 1) {
-      for (var k = 0, n = 0; n < p.cookies; k++) {
-        var f = open_[k % open_.length];
-        if ((pick.n[f.id] || 0) < left(f.id)) { pick.n[f.id] = (pick.n[f.id] || 0) + 1; n++; }
-      }
-    }
-    drawPick();
+  // ---- weekly menu: pick a box, tap the cookies ----
+  var box = { sku: null, n: {} }, gift = { on: false, msg: '' }, policyOk = false, form = { state: 'FL' };
+  try { box = JSON.parse(localStorage.getItem('mc-box')) || box; } catch (e) {}
+  function sum(n) { return Object.keys(n).reduce(function (a, k) { return a + n[k]; }, 0); }
+  function canBuy(p) { return p.ships || store.deliveryFee !== null; }
+  function day(iso) { return new Date(iso + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }); }
+  function where() { return store.states.length > 1 ? 'anywhere in the U.S. and Puerto Rico' : 'anywhere in Florida'; }
+  function boxes() { return store.products.filter(function (p) { return p.has_flavors && p.cookies > 1; }); }
+  function tidyBox() {
+    var p = box.sku && product(box.sku);
+    if (!p || !canBuy(p)) { var ok = boxes().filter(canBuy); box.sku = (ok.find(function (b) { return b.sku === 'box6'; }) || ok[0] || boxes()[0]).sku; }
+    var room = product(box.sku).cookies, n = {};
+    Object.keys(box.n || {}).forEach(function (k) {
+      if (!flavor(+k)) return;
+      var q = Math.max(0, Math.min(box.n[k], left(+k), room)); if (q) { n[k] = q; room -= q; }
+    });
+    box.n = n;
+    try { localStorage.setItem('mc-box', JSON.stringify(box)); } catch (e) {}
   }
-  function picked() { return Object.keys(pick.n).reduce(function (a, k) { return a + pick.n[k]; }, 0); }
-  function drawPick() {
-    var p = product(pick.sku), n = picked(), done = n === p.cookies, y = n ? $('mc-body').scrollTop : 0;
-    open(p.name, '<p class="mc-note">' + (p.cookies === 1 ? 'Pick this week\'s flavor.' : 'One box with ' + p.cookies + ' cookies inside, ready to go.' + (store.flavors.length > 1 ? ' Want to swap a flavor? Tap \u2212 on one and + on another.' : '')) + '</p>' +
-      store.flavors.map(function (f) {
-        var q = pick.n[f.id] || 0, l = left(f.id);
-        return '<div class="mc-row"><span><b>' + esc(f.name) + '</b>' + (l <= 0 ? '<small>Sold out</small>' : l <= 6 ? '<small>Only ' + l + ' left</small>' : '') + '</span>' +
-          '<span class="mc-step"><button type="button" data-act="less" data-id="' + f.id + '" aria-label="Remove one ' + esc(f.name) + '"' + (q ? '' : ' disabled') + '>&minus;</button><i>' + q + '</i>' +
-          '<button type="button" data-act="more" data-id="' + f.id + '" aria-label="Add one ' + esc(f.name) + '"' + (done || q >= l ? ' disabled' : '') + '>+</button></span></div>';
-      }).join('') +
-      '<div class="mc-foot"><span aria-live="polite">' + (p.cookies === 1 ? '' : done ? '1 box &middot; ' + p.cookies + ' cookies' : n + ' of ' + p.cookies + ' cookies in your box') + '</span><button class="mc-go' + (done ? '' : ' wait') + '" type="button" data-act="add">' + (done ? (p.cookies > 1 ? 'Add box to cart' : 'Add to cart') + ' &middot; ' + usd(p.price_cents) : 'Choose ' + (p.cookies - n) + (n ? ' more' : p.cookies > 1 ? ' cookies' : ' flavor')) + '</button></div>');
-    $('mc-body').scrollTop = y;
+  function drawMenu() {
+    if (!store || !store.ready) { $('mc-menu').innerHTML = '<p class="lead">The shop is taking a short break. Please come back in a few minutes or write to us on Instagram @mariascookies.shop.</p>'; return; }
+    tidyBox();
+    var p = product(box.sku), n = sum(box.n), full = n === p.cookies;
+    var open = Array.from(document.querySelectorAll('#mc-menu details[open]')).map(function (d) { return d.dataset.id; });
+    $('mc-menu').innerHTML = '<div class="mb-sizes" role="radiogroup" aria-label="Box size">' + boxes().map(function (b) {
+      var ok = canBuy(b);
+      return '<button class="mb-size" type="button" role="radio" aria-checked="' + (b.sku === box.sku) + '" data-do="size" data-sku="' + b.sku + '"' + (ok ? '' : ' disabled') + '><b>Box of ' + b.cookies + '</b><strong>$' + b.price_cents / 100 + '</strong><span>' + (!ok ? 'Coming soon' : b.ship_included ? 'Free shipping' : '+ $' + store.uspsFee / 100 + ' shipping') + '</span></button>';
+    }).join('') + '</div><div class="mb-grid">' + store.flavors.map(function (f) {
+      var q = box.n[f.id] || 0, l = left(f.id), out = l <= 0;
+      return '<article class="mb-card' + (q ? ' on' : '') + '"><h3>' + esc(f.name) + '</h3><div class="mb-pic"><img src="' + esc(f.photo || '/logo.jpg') + '" alt="' + (f.photo ? esc(f.name) + ' cookie' : '') + '">' +
+        (out ? '<span>Sold out</span>' : l <= 6 ? '<span>Only ' + l + ' left</span>' : !f.photo ? '<span>Photo soon</span>' : '') + '</div><p>' + esc(f.description) + '</p>' +
+        (f.ingredients || f.allergens ? '<details data-id="' + f.id + '"' + (open.indexOf(String(f.id)) > -1 ? ' open' : '') + '><summary>Ingredients</summary>' + esc(f.ingredients) + (f.allergens ? '<b>CONTAINS: ' + esc(f.allergens) + '</b>' : '') + '</details>' : '') +
+        (q ? '<span class="mc-step"><button type="button" data-do="less" data-id="' + f.id + '" aria-label="Remove one ' + esc(f.name) + '">&minus;</button><i>' + q + '</i><button type="button" data-do="more" data-id="' + f.id + '" aria-label="Add one ' + esc(f.name) + '"' + (q >= l ? ' disabled' : '') + '>+</button></span>'
+          : '<button class="mb-add" type="button" data-do="more" data-id="' + f.id + '"' + (out ? ' disabled' : '') + ' aria-label="Add ' + esc(f.name) + '">' + (out ? 'Back soon' : 'Add') + '</button>') + '</article>';
+    }).join('') + '</div>';
+    var w = document.querySelector('[data-where]'); if (w) w.textContent = where();
+    drawBar(p, n, full);
+  }
+  function drawBar(p, n, full) {
+    var items = cart.reduce(function (a, i) { return a + i.qty; }, 0), dots = '';
+    for (var i = 0; i < p.cookies; i++) dots += '<i' + (i < n ? ' class="f"' : '') + '></i>';
+    bar.innerHTML = n ? '<div class="mb-top"><span aria-live="polite">' + (full ? 'Your box is ready' : n + ' of ' + p.cookies + ' cookies') + '</span>' + (full ? '' : '<button type="button" data-do="fill">Fill it for me</button>') + '</div><div class="mb-dots" aria-hidden="true">' + dots + '</div>' +
+      '<button class="mc-go' + (full ? '' : ' wait') + '" type="button" data-do="add">' + (full ? 'Add box to cart &middot; $' + p.price_cents / 100 : (p.cookies - n) + ' more to go') + '</button>'
+      : items ? '<button class="mc-go" type="button" data-do="cart">View cart &middot; ' + items + (items > 1 ? ' boxes' : ' box') + '</button>' : '';
+    var on = !!(n || items) && !stack.length;
+    bar.classList.toggle('show', on); document.body.classList.toggle('has-bar', on);
+  }
+  function nudge() { bar.classList.remove('nudge'); void bar.offsetWidth; bar.classList.add('nudge'); }
+  // Fills what is missing, spread evenly over the flavors in stock.
+  function fill() {
+    var need = product(box.sku).cookies - sum(box.n);
+    while (need > 0) {
+      var f = store.flavors.filter(function (x) { return left(x.id) > (box.n[x.id] || 0); }).sort(function (a, b) { return (box.n[a.id] || 0) - (box.n[b.id] || 0); })[0];
+      if (!f) break;
+      box.n[f.id] = (box.n[f.id] || 0) + 1; need--;
+    }
   }
   function key(i) { return i.sku + '|' + i.flavors.map(function (f) { return f.id + ':' + f.count; }).sort().join(); }
   function add(line) {
     var same = cart.find(function (i) { return key(i) === key(line); });
     if (same) same.qty += 1; else cart.push(line);
-    return cart;
   }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-do]'); if (!b || !store) return;
+    var a = b.dataset.do, id = b.dataset.id, size = product(box.sku).cookies;
+    if (a === 'cart') return go('cart');
+    if (a === 'size') box.sku = b.dataset.sku;
+    else if (a === 'more') { if (sum(box.n) >= size) return nudge(); box.n[id] = (box.n[id] || 0) + 1; }
+    else if (a === 'less') { if (!--box.n[id]) delete box.n[id]; }
+    else if (a === 'fill') fill();
+    else if (a === 'add') {
+      if (sum(box.n) !== size) return nudge();
+      add({ sku: box.sku, qty: 1, flavors: Object.keys(box.n).map(function (k) { return { id: +k, count: box.n[k] }; }) });
+      box.n = {}; save(); drawMenu(); return go('cart');
+    }
+    drawMenu();
+    // Redrawing replaces the button; keep keyboard focus on the same control.
+    var same = id && (document.querySelector('[data-do="' + a + '"][data-id="' + id + '"]') || document.querySelector('[data-do="more"][data-id="' + id + '"]')) || a === 'size' && document.querySelector('.mb-size[aria-checked=true]');
+    if (same) same.focus({ preventScroll: true });
+  });
 
   // ---- cart ----
   function subtotal() { return cart.reduce(function (a, i) { return a + product(i.sku).price_cents * i.qty; }, 0); }
-  function showCart() {
-    dropCard();
-    if (!cart.length) return open('Your cart', '<p class="mc-note">Your cart is empty. Let\'s fix that.</p><button class="mc-go" type="button" data-act="shop">See the cookies</button>');
-    open('Your cart', cart.map(function (i, x) {
-      var p = product(i.sku);
-      return '<div class="mc-row"><span><b>' + esc(p.name) + '</b>' +
-        (i.flavors.length ? '<small>' + i.flavors.map(function (f) { return f.count + ' ' + esc(flavor(f.id).name); }).join(', ') + '</small>' : '') + '<em>' + usd(p.price_cents * i.qty) + '</em></span>' +
-        '<span class="mc-step"><button type="button" data-act="minus" data-x="' + x + '" aria-label="Remove one">&minus;</button><i>' + i.qty + '</i><button type="button" data-act="plus" data-x="' + x + '" aria-label="Add one"' + (canAdd(i) ? '' : ' disabled') + '>+</button></span></div>';
-    }).join('') + '<div class="mc-sum"><span>Subtotal</span><b>' + usd(subtotal()) + '</b></div><p class="mc-note">Delivery or shipping is added at checkout.</p>' +
-      '<button class="mc-go" type="button" data-act="checkout">Checkout</button><button class="mc-alt" type="button" data-act="shop">Keep shopping</button>');
+  function hasFree() { return cart.some(function (i) { return product(i.sku).ship_included; }); }
+  function giftFee() { return gift.on ? store.giftFee : 0; }
+  function fee() { return method === 'delivery' ? store.deliveryFee : hasFree() ? 0 : store.uspsFee; }
+  function total() { return subtotal() + fee() + giftFee(); }
+  function pickMethod() {
+    var local = store.deliveryFee !== null, usps = cart.every(function (i) { return product(i.sku).ships; });
+    method = method === 'delivery' && local || !usps ? 'delivery' : 'usps';
+    return { local: local, usps: usps };
   }
+  views.cart = function () {
+    if (!cart.length) return draw('Your cart', '<p class="mc-note">Your cart is empty. Let\'s fix that.</p><button class="mc-go" type="button" data-act="close">See this week\'s menu</button>');
+    pickMethod();
+    draw('Your cart', cart.map(function (i, x) {
+      var p = product(i.sku);
+      return '<div class="mc-row"><span><b>' + esc(p.name) + '</b><small>' + i.flavors.map(function (f) { return f.count + ' ' + esc(flavor(f.id).name); }).join(', ') + '</small><em>' + usd(p.price_cents * i.qty) + '</em></span>' +
+        '<span class="mc-step"><button type="button" data-act="minus" data-x="' + x + '" aria-label="Remove one">&minus;</button><i>' + i.qty + '</i><button type="button" data-act="plus" data-x="' + x + '" aria-label="Add one"' + (canAdd(i) ? '' : ' disabled') + '>+</button></span></div>';
+    }).join('') + '<button class="mc-alt" type="button" data-act="close">Add another box</button>' +
+      (method === 'usps' && !hasFree() ? '<p class="mc-tip">The box of 12 ships free.</p>' : '') +
+      '<div class="mc-gift"><label><input type="checkbox" id="mc-gift"' + (gift.on ? ' checked' : '') + '><span><b>Make it a gift &middot; ' + usd(store.giftFee) + '</b><small>Gift packaging and a card with your message. One per order.</small></span></label>' +
+      '<textarea id="mc-giftmsg" maxlength="200" aria-label="Gift message" placeholder="Write your message"' + (gift.on ? '' : ' hidden') + '>' + esc(gift.msg) + '</textarea></div>' +
+      (method === 'usps' ? '<div class="mc-ship"><span>Ships by USPS</span><b>' + day(store.shipDate) + '</b></div>' : '') +
+      '<div id="mc-total"></div>' +
+      '<label class="mc-check" id="mc-polbox"><input type="checkbox" id="mc-policy"' + (policyOk ? ' checked' : '') + '><span>I agree to the <button class="mc-link" type="button" data-act="policy">Shipping Policy</button></span></label>' +
+      '<p class="mc-err" id="mc-err" role="alert"></p><button class="mc-go" type="button" data-act="checkout">Checkout</button>');
+    totals();
+  };
+
+  // ---- shipping policy ----
+  views.policy = function () {
+    draw('Shipping Policy', '<div class="mc-pol"><p>Short and clear. By placing an order, you agree to this.</p>' + [
+      ['When boxes ship', 'Boxes leave Monday to Thursday, on the first shipping day after your order. Your cart shows the exact date. We pause on postal holidays.'],
+      ['Where we ship', 'Boxes of 6 and 12 travel by USPS ' + where() + '. Shipping is ' + usd(store.uspsFee) + ' per order, and it is free with a box of 12.'],
+      ['Your address', 'We print the label exactly as you type it, so please check it twice. If a box comes back because of a wrong or incomplete address, we can send it again with a new shipping fee.'],
+      ['Delays', 'Once USPS has your box, its arrival depends on them. Weather and holidays can add days. If you need it for a special date, order early.'],
+      ['Lost or damaged boxes', 'Write to us within 48 hours of the delivery date with your order number, and a photo if the box arrived damaged. We will open a claim with USPS and follow it with you until there is an answer.'],
+      ['Keeping them fresh', 'Every cookie is sealed. They keep up to 7 days at room temperature and up to 1 month in the freezer.'],
+      ['Allergens', 'Each flavor lists its ingredients. All our cookies are made in the same home kitchen, so traces of other allergens are possible.'],
+      ['Questions', 'mariascookies.shop@gmail.com or @mariascookies.shop on Instagram.']
+    ].map(function (x) { return '<h4>' + x[0] + '</h4><p>' + esc(x[1]) + '</p>'; }).join('') + '</div><button class="mc-go" style="margin-top:22px" type="button" data-act="' + (stack.length > 1 ? 'agree' : 'close') + '">' + (stack.length > 1 ? 'I agree' : 'Got it') + '</button>');
+  };
 
   // ---- checkout ----
-  function canShip() { return cart.every(function (i) { return product(i.sku).ships; }); }
-  function fee() { return method === 'usps' ? store.uspsFee : store.deliveryFee; }
+  var NAMES = {AL:'Alabama',AK:'Alaska',AZ:'Arizona',AR:'Arkansas',CA:'California',CO:'Colorado',CT:'Connecticut',DE:'Delaware',DC:'District of Columbia',FL:'Florida',GA:'Georgia',HI:'Hawaii',ID:'Idaho',IL:'Illinois',IN:'Indiana',IA:'Iowa',KS:'Kansas',KY:'Kentucky',LA:'Louisiana',ME:'Maine',MD:'Maryland',MA:'Massachusetts',MI:'Michigan',MN:'Minnesota',MS:'Mississippi',MO:'Missouri',MT:'Montana',NE:'Nebraska',NV:'Nevada',NH:'New Hampshire',NJ:'New Jersey',NM:'New Mexico',NY:'New York',NC:'North Carolina',ND:'North Dakota',OH:'Ohio',OK:'Oklahoma',OR:'Oregon',PA:'Pennsylvania',PR:'Puerto Rico',RI:'Rhode Island',SC:'South Carolina',SD:'South Dakota',TN:'Tennessee',TX:'Texas',UT:'Utah',VT:'Vermont',VA:'Virginia',WA:'Washington',WV:'West Virginia',WI:'Wisconsin',WY:'Wyoming'};
   function field(id, label, auto, extra) {
-    return '<label class="mc-f' + (extra && extra.half ? ' half' : '') + '"' + (extra && extra.hide ? ' hidden' : '') + '><span>' + label + (extra && extra.opt ? '' : ' <i aria-hidden="true">*</i>') + '</span><input id="mc-' + id + '" name="' + id + '" autocomplete="' + auto + '" ' + (extra && extra.attr || '') + (extra && (extra.opt || extra.hide) ? '' : ' required') + '><small class="mc-fe" id="mc-' + id + '-e"></small></label>';
+    extra = extra || {};
+    return '<label class="mc-f' + (extra.half ? ' half' : '') + '"' + (extra.hide ? ' hidden' : '') + '><span>' + label + (extra.opt ? '' : ' <i aria-hidden="true">*</i>') + '</span><input id="mc-' + id + '" name="' + id + '" autocomplete="' + auto + '" value="' + esc(form[id] || '') + '" ' + (extra.attr || '') + (extra.opt || extra.hide ? '' : ' required') + '><small class="mc-fe" id="mc-' + id + '-e"></small></label>';
   }
-  function showCheckout() {
-    var local = store.deliveryFee !== null, usps = canShip();
-    method = method === 'usps' && usps ? 'usps' : local ? 'delivery' : usps ? 'usps' : null;
-    if (!method) return open('Checkout', '<p class="mc-note">Local delivery opens soon. Boxes of 6 and 12 ship by USPS anywhere in the U.S.</p><button class="mc-go" type="button" data-act="cart">Back to cart</button>');
+  views.checkout = function () {
+    var m = pickMethod(), apt = form.home === 'apt';
     function opt(v, t, s, ok) { return '<label class="mc-opt"><input type="radio" name="method" value="' + v + '"' + (method === v ? ' checked' : '') + (ok ? '' : ' disabled') + '><span><b>' + t + '</b><small>' + s + '</small></span></label>'; }
-    open('Checkout', '<form id="mc-form" novalidate><div id="mc-fields">' +
-      opt('delivery', 'Local delivery', local ? usd(store.deliveryFee) + ' · every day, 10 AM to 9 PM' : 'Opens soon', local) +
-      opt('usps', 'USPS shipping', usps ? usd(store.uspsFee) + ' · anywhere in the U.S.' : 'For boxes of 6 and 12 only', usps) +
-      '<p class="mc-note" style="margin:14px 0 0"><i class="mc-star">*</i> Required</p><div class="mc-grid">' + field('name', 'Full name', 'name') + field('email', 'Email', 'email', { attr: 'type="email" inputmode="email"' }) + field('phone', 'Phone', 'tel', { attr: 'type="tel"' }) +
-      field('address', 'Street address', 'address-line1') + '<fieldset class="mc-home"><legend>Is it a house or an apartment? <i aria-hidden="true">*</i></legend><label><input type="radio" name="home" value="house" required> House</label><label><input type="radio" name="home" value="apt" required> Apartment or unit</label><small class="mc-fe" id="mc-home-e"></small></fieldset>' +
-      field('unit', 'Apt or unit number', 'address-line2', { hide: 1 }) + field('city', 'City', 'address-level2') +
-      field('state', 'State', 'address-level1', { half: 1, attr: 'maxlength="2" value="FL"' }) + field('zip', 'ZIP code', 'postal-code', { half: 1, attr: 'inputmode="numeric" maxlength="10"' }) +
+    if (store.states.indexOf(form.state) < 0) form.state = store.states[0];
+    draw('Checkout', '<form id="mc-form" novalidate><div id="mc-fields">' +
+      (m.local ? opt('delivery', 'Local delivery', usd(store.deliveryFee), true) + opt('usps', 'USPS shipping', m.usps ? 'Ships ' + day(store.shipDate) : 'For boxes of 6 and 12 only', m.usps) : '') +
+      '<p class="mc-note" style="margin:0"><i class="mc-star">*</i> Required</p><div class="mc-grid">' + field('name', 'Full name', 'name') + field('email', 'Email', 'email', { attr: 'type="email" inputmode="email"' }) +
+      '<label class="mc-check" style="grid-column:1/-1;margin:0"><input type="checkbox" id="mc-marketing"' + (form.marketing ? ' checked' : '') + '><span>Email me new flavors and offers</span></label>' +
+      field('phone', 'Phone', 'tel', { attr: 'type="tel"' }) +
+      field('address', 'Street address', 'address-line1') + '<fieldset class="mc-home"><legend>Is it a house or an apartment? <i aria-hidden="true">*</i></legend><label><input type="radio" name="home" value="house" required' + (form.home === 'house' ? ' checked' : '') + '> House</label><label><input type="radio" name="home" value="apt" required' + (apt ? ' checked' : '') + '> Apartment or unit</label><small class="mc-fe" id="mc-home-e"></small></fieldset>' +
+      (apt ? field('unit', 'Apt or unit number', 'address-line2') : field('unit', 'Apt or unit number', 'address-line2', { hide: 1 })) + field('city', 'City', 'address-level2') +
+      '<label class="mc-f half"><span>State <i aria-hidden="true">*</i></span><select id="mc-state" name="state" autocomplete="address-level1">' + store.states.map(function (s) { return '<option value="' + s + '"' + (form.state === s ? ' selected' : '') + '>' + NAMES[s] + '</option>'; }).join('') + '</select><small class="mc-fe" id="mc-state-e"></small></label>' + field('zip', 'ZIP code', 'postal-code', { half: 1, attr: 'inputmode="numeric" maxlength="10"' }) +
       field('notes', 'Notes for us (optional)', 'off', { opt: 1, attr: 'maxlength="500"' }) + '</div></div>' +
-      '<b class="mc-lab">Card</b><div id="mc-card"></div>' +
       '<div id="mc-total"></div><p class="mc-err" id="mc-err" role="alert"></p>' +
+      '<div class="mc-wallets"><button id="mc-apple" type="button" aria-label="Pay with Apple Pay" hidden></button><div id="mc-google" hidden></div></div><div class="mc-or" id="mc-or" hidden>or pay with card</div>' +
+      '<b class="mc-lab">Card</b><div id="mc-card"></div>' +
       '<button class="mc-go" id="mc-pay" type="submit" disabled>Loading secure payment…</button><p class="mc-note c">Secure payment by Square' + (store.environment === 'sandbox' ? ' · <b>TEST MODE: no real charges</b>' : '') + '</p></form>');
-    totals(); orderId = orderId || uuid(); loadCard();
-  }
+    totals(); orderId = orderId || uuid(); loadPay();
+  };
   function totals() {
-    $('mc-total').innerHTML = '<div class="mc-sum s"><span>Subtotal</span><span>' + usd(subtotal()) + '</span></div><div class="mc-sum s"><span>' + (method === 'usps' ? 'USPS shipping' : 'Local delivery') + '</span><span>' + usd(fee()) + '</span></div><div class="mc-sum"><span>Total</span><b>' + usd(subtotal() + fee()) + '</b></div>';
-    if (card && !busy) $('mc-pay').textContent = 'Pay ' + usd(subtotal() + fee());
+    $('mc-total').innerHTML = '<div class="mc-sum s"><span>Subtotal</span><span>' + usd(subtotal()) + '</span></div>' + (gift.on ? '<div class="mc-sum s"><span>Gift packaging</span><span>' + usd(giftFee()) + '</span></div>' : '') +
+      '<div class="mc-sum s"><span>' + (method === 'usps' ? 'USPS shipping' + (stack[stack.length - 1] === 'checkout' ? ' · ' + day(store.shipDate) : '') : 'Local delivery') + '</span><span>' + (fee() ? usd(fee()) : 'Free') + '</span></div><div class="mc-sum"><span>Total</span><b>' + usd(total()) + '</b></div>';
+    if (card && !busy && $('mc-pay')) $('mc-pay').textContent = 'Pay ' + usd(total());
+    if (payReq) payReq.update({ total: { amount: (total() / 100).toFixed(2), label: "Maria's Cookies" } });
   }
   var sdk = null;
   function loadSdk() {
@@ -152,25 +241,43 @@
       s.onload = ok; s.onerror = function () { sdk = null; no(new Error('sdk')); }; document.head.appendChild(s);
     }));
   }
-  async function loadCard() {
-    var box = $('mc-card');
+  async function loadPay() {
+    var boxEl = $('mc-card');
+    payReq = null;
     try {
       await loadSdk();
-      var c = await window.Square.payments(store.appId, store.locationId).card();
-      if (!box.isConnected) return c.destroy();
-      await c.attach(box);
-      if (!box.isConnected) return c.destroy();
+      var sq = window.Square.payments(store.appId, store.locationId), c = await sq.card();
+      if (!boxEl.isConnected) return c.destroy();
+      await c.attach(boxEl);
+      if (!boxEl.isConnected) return c.destroy();
       card = c; $('mc-pay').disabled = false; totals();
     } catch (e) {
-      if (!box.isConnected) return;
+      if (!boxEl.isConnected) return;
       $('mc-err').textContent = 'The secure card form could not load. Please refresh the page and try again.';
       $('mc-pay').textContent = 'Payment unavailable';
+      return;
     }
+    // Each wallet shows only on devices that have it; the card always stays.
+    payReq = sq.paymentRequest({ countryCode: 'US', currencyCode: 'USD', total: { amount: (total() / 100).toFixed(2), label: "Maria's Cookies" } });
+    try {
+      var a = await sq.applePay(payReq);
+      if (!boxEl.isConnected) return; 
+      apay = a; $('mc-apple').hidden = false; $('mc-or').hidden = false;
+      $('mc-apple').addEventListener('click', function () { pay(apay); });
+    } catch (e) {}
+    try {
+      var g = await sq.googlePay(payReq);
+      if (!boxEl.isConnected) return g.destroy();
+      $('mc-google').hidden = false;
+      await g.attach('#mc-google', { buttonColor: 'black', buttonSizeMode: 'fill', buttonType: 'long' });
+      gpay = g; $('mc-or').hidden = false;
+      $('mc-google').addEventListener('click', function (e) { e.preventDefault(); pay(gpay); });
+    } catch (e) { if ($('mc-google')) $('mc-google').hidden = true; }
   }
   function fail(msg, stop) {
     busy = false; $('mc-fields').inert = false;
     $('mc-err').textContent = msg; $('mc-pay').disabled = !!stop; totals();
-    $('mc-err').scrollIntoView({ block: 'nearest' });
+    $('mc-err').scrollIntoView({ block: 'center' });
   }
   // Shows the problem under the field; returns true when the field is fine.
   function check(i) {
@@ -182,38 +289,39 @@
     else if (id === 'name' && !/\S\s+\S/.test(v)) m = 'Enter your first and last name';
     else if (id === 'email' && !/^\S+@\S+\.\S+$/.test(v)) m = 'Check your email address';
     else if (id === 'phone' && v.replace(/\D/g, '').replace(/^1/, '').length !== 10) m = 'Enter a 10-digit phone number';
-    else if (id === 'state' && !/^[a-z]{2}$/i.test(v)) m = 'Use 2 letters, like FL';
     else if (id === 'zip' && !/^\d{5}(-\d{4})?$/.test(v)) m = 'Enter a 5-digit ZIP code';
     e.textContent = m; i.classList.toggle('bad', !!m); i.setAttribute('aria-invalid', !!m); i.setAttribute('aria-describedby', e.id);
     return !m;
   }
-  async function pay() {
-    if (busy || !card) return;
+  async function pay(how) {
+    if (busy || !how) return;
     var first = null;
-    Array.from($('mc-form').querySelectorAll('input')).forEach(function (i) { if (!check(i) && !first) first = i; });
+    Array.from($('mc-form').querySelectorAll('input[name]')).forEach(function (i) { if (!check(i) && !first) first = i; });
     if (first) { $('mc-err').textContent = 'Please fill in the fields marked in red.'; first.focus(); return first.scrollIntoView({ block: 'center' }); }
-    busy = true; $('mc-fields').inert = true; $('mc-err').textContent = ''; $('mc-pay').disabled = true; $('mc-pay').textContent = 'Processing…';
     var c = {}; ['name', 'email', 'phone', 'address', 'unit', 'city', 'state', 'zip', 'notes'].forEach(function (k) { c[k] = $('mc-' + k).value.trim(); });
     if (!$('mc-unit').required) c.unit = '';
-    var total = subtotal() + fee(), names = c.name.split(/\s+/), t;
+    var sumNow = total(), names = c.name.split(/\s+/), t;
+    busy = true; $('mc-fields').inert = true; $('mc-err').textContent = ''; $('mc-pay').disabled = true; $('mc-pay').textContent = 'Processing…';
     try {
-      t = await card.tokenize({ amount: (total / 100).toFixed(2), currencyCode: 'USD', intent: 'CHARGE', customerInitiated: true, sellerKeyedIn: false,
-        billingContact: { givenName: names[0], familyName: names.slice(1).join(' ') || undefined, email: c.email, phone: c.phone, countryCode: 'US' } });
-    } catch (e) { return fail('Please check your card details.'); }
-    if (t.status !== 'OK') return fail('Please check your card details.');
+      // Wallets must open right on the tap, so nothing async runs before this line.
+      t = await (how === card ? how.tokenize({ amount: (sumNow / 100).toFixed(2), currencyCode: 'USD', intent: 'CHARGE', customerInitiated: true, sellerKeyedIn: false,
+        billingContact: { givenName: names[0], familyName: names.slice(1).join(' ') || undefined, email: c.email, phone: c.phone, countryCode: 'US' } }) : how.tokenize());
+    } catch (e) { return fail(how === card ? 'Please check your card details.' : 'That payment did not open. Please try again or use a card.'); }
+    if (t.status === 'Cancel') return fail('');
+    if (t.status !== 'OK') return fail(how === card ? 'Please check your card details.' : 'That payment did not go through. Please try again or use a card.');
     var r, d;
     try {
       r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + KEY },
-        body: JSON.stringify({ orderId: orderId, sourceId: t.token, method: method, customer: c, expectedTotal: total, items: cart }) });
+        body: JSON.stringify({ orderId: orderId, sourceId: t.token, method: method, customer: c, expectedTotal: sumNow, items: cart, gift: gift.on, giftMessage: gift.on ? gift.msg : '', marketing: !!form.marketing, policy: policyOk }) });
       d = await r.json();
     } catch (e) {
       // Same orderId is kept on purpose: trying again can never charge twice.
       return fail('We lost the connection. Please press Pay again; you will not be charged twice.');
     }
     if (d.ok) {
-      busy = false; cart = []; save(); orderId = null; dropCard(); load();
+      busy = false; done = true; cart = []; save(); orderId = null; gift = { on: false, msg: '' }; policyOk = false; dropCard(); load();
       var link = /^https:\/\/([a-z]+\.)?squareup(sandbox)?\.com\//.test(d.receiptUrl || '') ? '<a class="mc-alt" target="_blank" rel="noopener" href="' + esc(d.receiptUrl) + '">View receipt</a>' : '';
-      return open('Thank you!', '<div class="mc-ok"><img src="/logo.jpg" alt=""><p class="serif">Order #' + esc(d.number) + ' is in.</p><p class="mc-note c">You paid ' + usd(d.total) + '. We\'ll be in touch at ' + esc(c.email) + ' or ' + esc(c.phone) + '.</p>' + link + '<button class="mc-go" type="button" data-act="close">Done</button></div>');
+      return draw('Thank you!', '<div class="mc-ok"><img src="/logo.jpg" alt=""><p class="serif">Order #' + esc(d.number) + ' is in.</p><p class="mc-note c">You paid ' + usd(d.total) + '.' + (d.shipDate ? ' Your cookies ship <b>' + day(d.shipDate) + '</b>.' : '') + ' We\'ll be in touch at ' + esc(c.email) + ' or ' + esc(c.phone) + '.</p>' + link + '<button class="mc-go" type="button" data-act="close">Done</button></div>');
     }
     if (r.status === 400) {
       var stop = /contact us/i.test(d.error);
@@ -226,53 +334,56 @@
   root.addEventListener('click', function (e) {
     if (e.target.id === 'mc-back') return close();
     var b = e.target.closest('[data-act]'); if (!b || busy) return;
-    var a = b.dataset.act, id = +b.dataset.id, x = +b.dataset.x;
+    var a = b.dataset.act, x = +b.dataset.x;
+    if (b.closest('label')) e.preventDefault();
     if (a === 'close') close();
-    else if (a === 'more') { pick.n[id] = (pick.n[id] || 0) + 1; drawPick(); }
-    else if (a === 'less') { pick.n[id]--; drawPick(); }
-    else if (a === 'add') {
-      if (picked() !== product(pick.sku).cookies) {
-        root.querySelectorAll('[data-act=more]:not([disabled])').forEach(function (p) { p.classList.remove('nudge'); void p.offsetWidth; p.classList.add('nudge'); });
-        return;
-      }
-      add({ sku: pick.sku, qty: 1, flavors: Object.keys(pick.n).filter(function (k) { return pick.n[k]; }).map(function (k) { return { id: +k, count: pick.n[k] }; }) });
-      save(); showCart();
+    else if (a === 'back') back();
+    else if (a === 'policy') go('policy');
+    else if (a === 'agree') { policyOk = true; back(); }
+    else if (a === 'plus') { if (canAdd(cart[x])) cart[x].qty++; save(); views.cart(); }
+    else if (a === 'minus') { if (--cart[x].qty < 1) cart.splice(x, 1); save(); views.cart(); }
+    else if (a === 'checkout') {
+      if (!policyOk) { $('mc-polbox').classList.add('bad'); $('mc-err').textContent = 'Please accept the Shipping Policy to continue.'; return $('mc-policy').focus(); }
+      go('checkout');
     }
-    else if (a === 'plus') { if (canAdd(cart[x])) cart[x].qty++; save(); showCart(); }
-    else if (a === 'minus') { if (--cart[x].qty < 1) cart.splice(x, 1); save(); showCart(); }
-    else if (a === 'shop') { close(); $('boxes').scrollIntoView({ behavior: 'smooth' }); }
-    else if (a === 'checkout') showCheckout();
-    else if (a === 'cart') showCart();
   });
-  root.addEventListener('change', function (e) { 
+  root.addEventListener('change', function (e) {
     var i = e.target;
-    if (i.name === 'method') { method = i.value; totals(); }
+    if (i.id === 'mc-gift') { gift.on = i.checked; $('mc-giftmsg').hidden = !gift.on; totals(); if (gift.on) $('mc-giftmsg').focus(); }
+    else if (i.id === 'mc-policy') { policyOk = i.checked; $('mc-polbox').classList.remove('bad'); $('mc-err').textContent = ''; }
+    else if (i.id === 'mc-marketing') form.marketing = i.checked;
+    else if (i.name === 'method') { method = i.value; totals(); }
     else if (i.name === 'home') {
+      form.home = i.value;
       var u = $('mc-unit'); u.required = i.value === 'apt'; u.closest('.mc-f').hidden = !u.required;
       $('mc-home-e').textContent = ''; root.querySelectorAll('[name=home]').forEach(function (x) { x.classList.remove('bad'); }); if (u.required) u.focus();
-    } else if (i.form && i.form.id === 'mc-form') check(i);
+    } else if (i.form && i.form.id === 'mc-form') { form[i.name] = i.value; if (i.tagName === 'INPUT') check(i); if (!$('mc-form').querySelector('.bad')) $('mc-err').textContent = ''; }
   });
-  root.addEventListener('input', function (e) { if (e.target.classList.contains('bad') && e.target.type !== 'radio') check(e.target); });
-  root.addEventListener('submit', function (e) { e.preventDefault(); pay(); });
+  root.addEventListener('input', function (e) {
+    var i = e.target;
+    if (i.id === 'mc-giftmsg') gift.msg = i.value;
+    else if (i.form && i.name && i.type !== 'radio') form[i.name] = i.value;
+    if (i.classList.contains('bad') && i.type !== 'radio') check(i);
+  });
+  root.addEventListener('submit', function (e) { e.preventDefault(); pay(card); });
   document.addEventListener('keydown', function (e) {
     if (!$('mc-back').classList.contains('show')) return;
-    if (e.key === 'Escape') close();
+    if (e.key === 'Escape') back();
     if (e.key === 'Tab') {
-      var f = Array.from($('mc-panel').querySelectorAll('button:not([disabled]),input:not([disabled]),a[href],iframe'));
+      var f = Array.from($('mc-panel').querySelectorAll('button:not([disabled]):not([hidden]),input:not([disabled]),select,textarea:not([hidden]),a[href],iframe'));
       if (e.shiftKey && (document.activeElement === f[0] || document.activeElement === $('mc-panel'))) { e.preventDefault(); f[f.length - 1].focus(); }
       else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
     }
   });
   document.addEventListener('click', function (e) {
-    var a = e.target.closest('[data-sku],[data-cart],[data-order]');
-    if (!a || root.contains(a)) return;
+    var a = e.target.closest('[data-cart],[data-order],[data-policy]');
+    if (!a) return;
     e.preventDefault();
-    if (a.hasAttribute('data-order')) return $('boxes').scrollIntoView({ behavior: 'smooth' });
-    if (!store || !store.ready) return open('One moment', '<p class="mc-note">The shop is not available right now. Please try again in a few minutes or write to us on Instagram @mariascookies.shop.</p>');
-    if (a.dataset.sku) choose(a.dataset.sku); else showCart();
+    if (a.hasAttribute('data-order') || !store || !store.ready) return $('menu').scrollIntoView({ behavior: 'smooth' });
+    go(a.hasAttribute('data-policy') ? 'policy' : 'cart');
   });
   function load() {
-    return fetch(API, { headers: { Authorization: 'Bearer ' + KEY } }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { store = d; tidy(); }).catch(function () {});
+    return fetch(API, { headers: { Authorization: 'Bearer ' + KEY } }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { store = d; tidy(); }).catch(function () {}).then(function () { if (!stack.length) drawMenu(); });
   }
   load();
 })();
