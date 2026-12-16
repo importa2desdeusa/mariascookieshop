@@ -143,4 +143,22 @@
 @media (prefers-reduced-motion:reduce){.mb-bar.nudge .mb-dots{animation:none}}
 .alg{order:9;margin:18px auto 0;max-width:640px;border:2px dotted var(--brown);border-radius:18px;padding:16px 18px;font-size:14px;line-height:1.5}
 .alg b{display:block;font:800 19px/1.2 Fraunces,serif;margin-bottom:6px}
-.menu+.install{margin:0 16px 20px}
+/* ---- brand letters: rounded, like the official MARIA'S wordmark ---- */
+:root{--choco:#3F1300;--round:Fredoka,"Arial Rounded MT Bold",Inter,sans-serif}
+.serif,h1,h2,h3,h4,.menu h1,.mb-size b,.mb-card h3,.mc-head h3,.mc-pol h4,.alg b,.mc-ok .serif,.sheet h3{font-family:var(--round)!important;font-weight:700!important;letter-spacing:-.3px!important}
+.menu h1,.hero h2.big,section.block h2,.alg b{color:var(--choco)}
+.brand{gap:10px}
+.brand img.wm{width:150px;height:auto;border-radius:0;object-fit:contain}
+.install{margin:10px 12px 12px;padding:7px 8px 7px 10px;gap:10px;border-width:1px;border-radius:999px}
+.install img{width:34px;height:34px;border-radius:10px}
+.install .t{gap:0;font-size:12px;text-align:left}
+.install .t b{font-size:13.5px;line-height:1.2}
+.install .go{font-size:13px;padding:0 14px;min-height:40px;white-space:nowrap}
+.install .x{min-width:36px;min-height:40px}
+.hero{padding-top:8px}
+@media (min-width:900px){
+  .brand img.wm{width:190px}
+  .hero{display:flex!important;align-items:center;text-align:center;padding:24px var(--side) 64px}
+  .hero h2.big{text-align:center}
+  .hero .pill{align-self:center;justify-self:center}
+}
