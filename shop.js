@@ -4,6 +4,7 @@
   // Public key: it only identifies the project, it gives no access to orders.
   var KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVtcHJuZWxsZmdwdWF2aWVtbXp4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNDAyNjMsImV4cCI6MjExMjkxNjI2M30.C6uRwiW0WjsDdzLkpzr5w1s_ti_p07ejERjJFg9HjBQ';
   var store = null, cart = [], card = null, gpay = null, apay = null, payReq = null, orderId = null, busy = false, method = null;
+  try { method = localStorage.getItem('mc-method'); } catch (e) {}
   try { cart = JSON.parse(localStorage.getItem('mc-cart')) || []; } catch (e) {}
 
   function $(id) { return document.getElementById(id); }
@@ -82,17 +83,25 @@
   var box = { sku: null, n: {} }, gift = { on: false, msg: '' }, policyOk = false, form = { state: 'FL' };
   try { box = JSON.parse(localStorage.getItem('mc-box')) || box; } catch (e) {}
   function sum(n) { return Object.keys(n).reduce(function (a, k) { return a + n[k]; }, 0); }
-  function canBuy(p) { return p.ships || store.deliveryFee !== null; }
+  function canBuy(p) { return method === 'pickup' || p.ships; }
+  function price(p) { return method === 'pickup' && p.pickup_price_cents || p.price_cents; }
+  function hour(h) { return (h % 12 || 12) + (h < 12 ? ' AM' : ' PM'); }
+  function slot(h) { return hour(h) + ' to ' + hour(h + 1); }
+  function place() { return store.pickup && store.pickup.address || 'St. Cloud, FL'; }
+  function setMethod(m) { method = m; try { localStorage.setItem('mc-method', m); } catch (e) {} }
   function day(iso) { return new Date(iso + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }); }
   function where() { return store.states.length > 1 ? 'anywhere in the U.S. and Puerto Rico' : 'anywhere in Florida'; }
-  function boxes() { return store.products.filter(function (p) { return p.has_flavors && p.cookies > 1; }); }
+  function boxes() { return store.products.filter(function (p) { return p.has_flavors && (p.cookies > 1 || method === 'pickup'); }); }
+  // Single cookies (pickup only) have no box to fill: any number goes.
+  function room(p) { return p.cookies > 1 ? p.cookies : 24; }
   function tidyBox() {
+    if (!store.pickup) method = 'usps'; else if (method !== 'usps') method = 'pickup';
     var p = box.sku && product(box.sku);
     if (!p || !canBuy(p)) { var ok = boxes().filter(canBuy); box.sku = (ok.find(function (b) { return b.sku === 'box6'; }) || ok[0] || boxes()[0]).sku; }
-    var room = product(box.sku).cookies, n = {};
+    var free = room(product(box.sku)), n = {};
     Object.keys(box.n || {}).forEach(function (k) {
       if (!flavor(+k)) return;
-      var q = Math.max(0, Math.min(box.n[k], left(+k), room)); if (q) { n[k] = q; room -= q; }
+      var q = Math.max(0, Math.min(box.n[k], left(+k), free)); if (q) { n[k] = q; free -= q; }
     });
     box.n = n;
     try { localStorage.setItem('mc-box', JSON.stringify(box)); } catch (e) {}
@@ -100,14 +109,16 @@
   function drawMenu() {
     if (!store || !store.ready) { $('mc-menu').innerHTML = '<p class="lead">The shop is taking a short break. Please come back in a few minutes or write to us on Instagram @mariascookies.shop.</p>'; return; }
     tidyBox();
-    var p = product(box.sku), n = sum(box.n), full = n === p.cookies;
+    var p = product(box.sku), n = sum(box.n), full = p.cookies > 1 ? n === p.cookies : n > 0;
     var open = Array.from(document.querySelectorAll('#mc-menu details[open]')).map(function (d) { return d.dataset.id; });
-    $('mc-menu').innerHTML = '<div class="mb-sizes" role="radiogroup" aria-label="Box size">' + boxes().map(function (b) {
+    $('mc-menu').innerHTML = (store.pickup ? '<div class="mb-how" role="radiogroup" aria-label="How you get them">' + [['pickup', 'Pick up', 'in St. Cloud'], ['usps', 'Ship it', where().replace('anywhere ', '')]].map(function (o) {
+      return '<button type="button" role="radio" aria-checked="' + (method === o[0]) + '" data-do="how" data-how="' + o[0] + '"><b>' + o[1] + '</b> <span>' + o[2] + '</span></button>';
+    }).join('') + '</div>' : '') + '<div class="mb-sizes n' + boxes().length + '" role="radiogroup" aria-label="Box size">' + boxes().map(function (b) {
       var ok = canBuy(b);
-      return '<button class="mb-size" type="button" role="radio" aria-checked="' + (b.sku === box.sku) + '" data-do="size" data-sku="' + b.sku + '"' + (ok ? '' : ' disabled') + '><b>Box of ' + b.cookies + '</b><strong>$' + b.price_cents / 100 + '</strong><span>' + (!ok ? 'Coming soon' : b.ship_included ? 'Free shipping' : '+ $' + store.uspsFee / 100 + ' shipping') + '</span></button>';
+      return '<button class="mb-size" type="button" role="radio" aria-checked="' + (b.sku === box.sku) + '" data-do="size" data-sku="' + b.sku + '"' + (ok ? '' : ' disabled') + '><b>' + (b.cookies > 1 ? 'Box of ' + b.cookies : 'Single') + '</b><strong>$' + price(b) / 100 + '</strong><span>' + (method === 'pickup' ? (b.cookies > 1 ? 'Free pickup' : 'each') : !ok ? 'Pickup only' : b.ship_included ? 'Free shipping' : '+ $' + store.uspsFee / 100 + ' shipping') + '</span></button>';
     }).join('') + '</div><div class="mb-grid">' + store.flavors.map(function (f) {
       var q = box.n[f.id] || 0, l = left(f.id), out = l <= 0;
-      return '<article class="mb-card' + (q ? ' on' : '') + '"><h3>' + esc(f.name) + '</h3><div class="mb-pic"><img src="' + esc(f.photo || '/logo.jpg') + '" alt="' + (f.photo ? esc(f.name) + ' cookie' : '') + '">' +
+      return '<article class="mb-card' + (q ? ' on' : '') + (out ? ' out' : '') + '"><h3>' + esc(f.name) + '</h3><div class="mb-pic"><img src="' + esc(f.photo || '/logo.jpg') + '" alt="' + (f.photo ? esc(f.name) + ' cookie' : '') + '">' +
         (out ? '<span>Sold out</span>' : l <= 6 ? '<span>Only ' + l + ' left</span>' : !f.photo ? '<span>Photo soon</span>' : '') + '</div><p>' + esc(f.description) + '</p>' +
         (f.ingredients || f.allergens ? '<details data-id="' + f.id + '"' + (open.indexOf(String(f.id)) > -1 ? ' open' : '') + '><summary>Ingredients</summary>' + esc(f.ingredients) + (f.allergens ? '<b>CONTAINS: ' + esc(f.allergens) + '</b>' : '') + '</details>' : '') +
         (q ? '<span class="mc-step"><button type="button" data-do="less" data-id="' + f.id + '" aria-label="Remove one ' + esc(f.name) + '">&minus;</button><i>' + q + '</i><button type="button" data-do="more" data-id="' + f.id + '" aria-label="Add one ' + esc(f.name) + '"' + (q >= l ? ' disabled' : '') + '>+</button></span>'
@@ -117,11 +128,11 @@
     drawBar(p, n, full);
   }
   function drawBar(p, n, full) {
-    var items = cart.reduce(function (a, i) { return a + i.qty; }, 0), dots = '';
-    for (var i = 0; i < p.cookies; i++) dots += '<i' + (i < n ? ' class="f"' : '') + '></i>';
-    bar.innerHTML = n ? '<div class="mb-top"><span aria-live="polite">' + (full ? 'Your box is ready' : n + ' of ' + p.cookies + ' cookies') + '</span>' + (full ? '' : '<button type="button" data-do="fill">Fill it for me</button>') + '</div><div class="mb-dots" aria-hidden="true">' + dots + '</div>' +
-      '<button class="mc-go' + (full ? '' : ' wait') + '" type="button" data-do="add">' + (full ? 'Add box to cart &middot; $' + p.price_cents / 100 : (p.cookies - n) + ' more to go') + '</button>'
-      : items ? '<button class="mc-go" type="button" data-do="cart">View cart &middot; ' + items + (items > 1 ? ' boxes' : ' box') + '</button>' : '';
+    var items = cart.reduce(function (a, i) { return a + i.qty; }, 0), dots = '', one = p.cookies === 1;
+    for (var i = 0; i < p.cookies && !one; i++) dots += '<i' + (i < n ? ' class="f"' : '') + '></i>';
+    bar.innerHTML = n ? '<div class="mb-top"><span aria-live="polite">' + (one ? n + (n > 1 ? ' cookies' : ' cookie') : full ? 'Your box is ready' : n + ' of ' + p.cookies + ' cookies') + '</span>' + (full ? '' : '<button type="button" data-do="fill">Fill it for me</button>') + '</div><div class="mb-dots" aria-hidden="true">' + dots + '</div>' +
+      '<button class="mc-go' + (full ? '' : ' wait') + '" type="button" data-do="add">' + (full ? (one ? 'Add to cart' : 'Add box to cart') + ' &middot; $' + price(p) * (one ? n : 1) / 100 : (p.cookies - n) + ' more to go') + '</button>'
+      : items ? '<button class="mc-go" type="button" data-do="cart">View cart &middot; ' + items + (items > 1 ? ' items' : ' item') + '</button>' : '';
     var on = !!(n || items) && !stack.length;
     bar.classList.toggle('show', on); document.body.classList.toggle('has-bar', on);
   }
@@ -138,59 +149,62 @@
   function key(i) { return i.sku + '|' + i.flavors.map(function (f) { return f.id + ':' + f.count; }).sort().join(); }
   function add(line) {
     var same = cart.find(function (i) { return key(i) === key(line); });
-    if (same) same.qty += 1; else cart.push(line);
+    if (same) same.qty += line.qty; else cart.push(line);
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-do]'); if (!b || !store) return;
-    var a = b.dataset.do, id = b.dataset.id, size = product(box.sku).cookies;
+    var a = b.dataset.do, id = b.dataset.id, bx = product(box.sku), size = room(bx);
     if (a === 'cart') return go('cart');
-    if (a === 'size') box.sku = b.dataset.sku;
+    if (a === 'how') setMethod(b.dataset.how);
+    else if (a === 'size') box.sku = b.dataset.sku;
     else if (a === 'more') { if (sum(box.n) >= size) return nudge(); box.n[id] = (box.n[id] || 0) + 1; }
     else if (a === 'less') { if (!--box.n[id]) delete box.n[id]; }
     else if (a === 'fill') fill();
     else if (a === 'add') {
-      if (sum(box.n) !== size) return nudge();
-      add({ sku: box.sku, qty: 1, flavors: Object.keys(box.n).map(function (k) { return { id: +k, count: box.n[k] }; }) });
+      if (bx.cookies === 1) Object.keys(box.n).forEach(function (k) { add({ sku: box.sku, qty: box.n[k], flavors: [{ id: +k, count: 1 }] }); });
+      else if (sum(box.n) !== size) return nudge();
+      else add({ sku: box.sku, qty: 1, flavors: Object.keys(box.n).map(function (k) { return { id: +k, count: box.n[k] }; }) });
       box.n = {}; save(); drawMenu(); return go('cart');
     }
     drawMenu();
     // Redrawing replaces the button; keep keyboard focus on the same control.
-    var same = id && (document.querySelector('[data-do="' + a + '"][data-id="' + id + '"]') || document.querySelector('[data-do="more"][data-id="' + id + '"]')) || a === 'size' && document.querySelector('.mb-size[aria-checked=true]');
+    var same = id && (document.querySelector('[data-do="' + a + '"][data-id="' + id + '"]') || document.querySelector('[data-do="more"][data-id="' + id + '"]')) || (a === 'size' || a === 'how') && document.querySelector((a === 'how' ? '.mb-how ' : '.mb-sizes ') + '[aria-checked=true]');
     if (same) same.focus({ preventScroll: true });
   });
 
   // ---- cart ----
-  function subtotal() { return cart.reduce(function (a, i) { return a + product(i.sku).price_cents * i.qty; }, 0); }
+  function subtotal() { return cart.reduce(function (a, i) { return a + price(product(i.sku)) * i.qty; }, 0); }
   function hasFree() { return cart.some(function (i) { return product(i.sku).ship_included; }); }
   function giftFee() { return gift.on ? store.giftFee : 0; }
-  function fee() { return method === 'delivery' ? store.deliveryFee : hasFree() ? 0 : store.uspsFee; }
+  function fee() { return method === 'pickup' || hasFree() ? 0 : store.uspsFee; }
   function total() { return subtotal() + fee() + giftFee(); }
-  function pickMethod() {
-    var local = store.deliveryFee !== null, usps = cart.every(function (i) { return product(i.sku).ships; });
-    method = method === 'delivery' && local || !usps ? 'delivery' : 'usps';
-    return { local: local, usps: usps };
-  }
+  // A box of 3 in the cart can only be picked up.
+  function canShip() { return cart.every(function (i) { return product(i.sku).ships; }); }
+  function pickMethod() { method = store.pickup && (method !== 'usps' || !canShip()) ? 'pickup' : 'usps'; }
+  function opt(v, t, s, ok) { return '<label class="mc-opt"><input type="radio" name="method" value="' + v + '"' + (method === v ? ' checked' : '') + (ok ? '' : ' disabled') + '><span><b>' + t + '</b><small>' + s + '</small></span></label>'; }
   views.cart = function () {
     if (!cart.length) return draw('Your cart', '<p class="mc-note">Your cart is empty. Let\'s fix that.</p><button class="mc-go" type="button" data-act="close">See this week\'s menu</button>');
     pickMethod();
     draw('Your cart', cart.map(function (i, x) {
       var p = product(i.sku);
-      return '<div class="mc-row"><span><b>' + esc(p.name) + '</b><small>' + i.flavors.map(function (f) { return f.count + ' ' + esc(flavor(f.id).name); }).join(', ') + '</small><em>' + usd(p.price_cents * i.qty) + '</em></span>' +
+      return '<div class="mc-row"><span><b>' + esc(p.name) + '</b><small>' + i.flavors.map(function (f) { return f.count + ' ' + esc(flavor(f.id).name); }).join(', ') + '</small><em>' + usd(price(p) * i.qty) + '</em></span>' +
         '<span class="mc-step"><button type="button" data-act="minus" data-x="' + x + '" aria-label="Remove one">&minus;</button><i>' + i.qty + '</i><button type="button" data-act="plus" data-x="' + x + '" aria-label="Add one"' + (canAdd(i) ? '' : ' disabled') + '>+</button></span></div>';
-    }).join('') + '<button class="mc-alt" type="button" data-act="close">Add another box</button>' +
+    }).join('') + '<button class="mc-alt" type="button" data-act="close">Add more cookies</button>' +
+      (store.pickup ? '<div style="margin-top:6px">' + opt('pickup', 'Pick up in St. Cloud', 'Free. You choose the day and time.', true) + opt('usps', 'Ship by USPS', canShip() ? 'Ships ' + day(store.shipDate) + ', ' + where() : 'For boxes of 6 and 12', canShip()) + '</div>' : '') +
       (method === 'usps' && !hasFree() ? '<p class="mc-tip">The box of 12 ships free.</p>' : '') +
       '<div class="mc-gift"><label><input type="checkbox" id="mc-gift"' + (gift.on ? ' checked' : '') + '><span><b>Make it a gift &middot; ' + usd(store.giftFee) + '</b><small>Gift packaging and a card with your message. One per order.</small></span></label>' +
       '<textarea id="mc-giftmsg" maxlength="200" aria-label="Gift message" placeholder="Write your message"' + (gift.on ? '' : ' hidden') + '>' + esc(gift.msg) + '</textarea></div>' +
-      (method === 'usps' ? '<div class="mc-ship"><span>Ships by USPS</span><b>' + day(store.shipDate) + '</b></div>' : '') +
+      (method === 'usps' && !store.pickup ? '<div class="mc-ship"><span>Ships by USPS</span><b>' + day(store.shipDate) + '</b></div>' : '') +
       '<div id="mc-total"></div>' +
-      '<label class="mc-check" id="mc-polbox"><input type="checkbox" id="mc-policy"' + (policyOk ? ' checked' : '') + '><span>I agree to the <button class="mc-link" type="button" data-act="policy">Shipping Policy</button></span></label>' +
+      '<label class="mc-check" id="mc-polbox"><input type="checkbox" id="mc-policy"' + (policyOk ? ' checked' : '') + '><span>I agree to the <button class="mc-link" type="button" data-act="policy">Shipping and Pickup Policy</button></span></label>' +
       '<p class="mc-err" id="mc-err" role="alert"></p><button class="mc-go" type="button" data-act="checkout">Checkout</button>');
     totals();
   };
 
   // ---- shipping policy ----
   views.policy = function () {
-    draw('Shipping Policy', '<div class="mc-pol"><p>Short and clear. By placing an order, you agree to this.</p>' + [
+    draw('Our policy', '<div class="mc-pol"><p>Short and clear. By placing an order, you agree to this.</p>' + [
+      ['Picking up', 'Pickup is by appointment in St. Cloud, every day from ' + (store.pickup ? hour(store.pickup.from) + ' to ' + hour(store.pickup.to) : '9 AM to 7 PM') + '. Choose your day and time at checkout and bring your order number. If you are running late or need another time, write to us that same day.'],
       ['When boxes ship', 'Boxes leave Monday to Thursday, on the first shipping day after your order. Your cart shows the exact date. We pause on postal holidays.'],
       ['Where we ship', 'Boxes of 6 and 12 travel by USPS ' + where() + '. Shipping is ' + usd(store.uspsFee) + ' per order, and it is free with a box of 12.'],
       ['Your address', 'We print the label exactly as you type it, so please check it twice. If a box comes back because of a wrong or incomplete address, we can send it again with a new shipping fee.'],
@@ -209,17 +223,19 @@
     return '<label class="mc-f' + (extra.half ? ' half' : '') + '"' + (extra.hide ? ' hidden' : '') + '><span>' + label + (extra.opt ? '' : ' <i aria-hidden="true">*</i>') + '</span><input id="mc-' + id + '" name="' + id + '" autocomplete="' + auto + '" value="' + esc(form[id] || '') + '" ' + (extra.attr || '') + (extra.opt || extra.hide ? '' : ' required') + '><small class="mc-fe" id="mc-' + id + '-e"></small></label>';
   }
   views.checkout = function () {
-    var m = pickMethod(), apt = form.home === 'apt';
-    function opt(v, t, s, ok) { return '<label class="mc-opt"><input type="radio" name="method" value="' + v + '"' + (method === v ? ' checked' : '') + (ok ? '' : ' disabled') + '><span><b>' + t + '</b><small>' + s + '</small></span></label>'; }
+    pickMethod();
+    var apt = form.home === 'apt', pick = method === 'pickup', P = store.pickup;
+    function sel(id, label, list, name) { return '<label class="mc-f half"><span>' + label + ' <i aria-hidden="true">*</i></span><select id="mc-' + id + '" name="' + id + '" required><option value="">Choose</option>' + list.map(function (v) { return '<option value="' + v + '"' + (String(form[id]) === String(v) ? ' selected' : '') + '>' + name(v) + '</option>'; }).join('') + '</select><small class="mc-fe" id="mc-' + id + '-e"></small></label>'; }
+    var hours = []; if (P) for (var h = P.from; h < P.to; h++) hours.push(h);
     if (store.states.indexOf(form.state) < 0) form.state = store.states[0];
     draw('Checkout', '<form id="mc-form" novalidate><div id="mc-fields">' +
-      (m.local ? opt('delivery', 'Local delivery', usd(store.deliveryFee), true) + opt('usps', 'USPS shipping', m.usps ? 'Ships ' + day(store.shipDate) : 'For boxes of 6 and 12 only', m.usps) : '') +
+      (pick ? '<div class="mc-tip" style="margin:0 0 14px"><b>Pick up in St. Cloud</b><br>' + (P.address ? esc(P.address) : 'You get the exact address with your order.') + '</div>' : '') +
       '<p class="mc-note" style="margin:0"><i class="mc-star">*</i> Required</p><div class="mc-grid">' + field('name', 'Full name', 'name') + field('email', 'Email', 'email', { attr: 'type="email" inputmode="email"' }) +
       '<label class="mc-check" style="grid-column:1/-1;margin:0"><input type="checkbox" id="mc-marketing"' + (form.marketing ? ' checked' : '') + '><span>Email me new flavors and offers</span></label>' +
       field('phone', 'Phone', 'tel', { attr: 'type="tel"' }) +
-      field('address', 'Street address', 'address-line1') + '<fieldset class="mc-home"><legend>Is it a house or an apartment? <i aria-hidden="true">*</i></legend><label><input type="radio" name="home" value="house" required' + (form.home === 'house' ? ' checked' : '') + '> House</label><label><input type="radio" name="home" value="apt" required' + (apt ? ' checked' : '') + '> Apartment or unit</label><small class="mc-fe" id="mc-home-e"></small></fieldset>' +
+      (pick ? sel('pickday', 'Day', P.days, day) + sel('picktime', 'Time', hours, slot) : field('address', 'Street address', 'address-line1') + '<fieldset class="mc-home"><legend>Is it a house or an apartment? <i aria-hidden="true">*</i></legend><label><input type="radio" name="home" value="house" required' + (form.home === 'house' ? ' checked' : '') + '> House</label><label><input type="radio" name="home" value="apt" required' + (apt ? ' checked' : '') + '> Apartment or unit</label><small class="mc-fe" id="mc-home-e"></small></fieldset>' +
       (apt ? field('unit', 'Apt or unit number', 'address-line2') : field('unit', 'Apt or unit number', 'address-line2', { hide: 1 })) + field('city', 'City', 'address-level2') +
-      '<label class="mc-f half"><span>State <i aria-hidden="true">*</i></span><select id="mc-state" name="state" autocomplete="address-level1">' + store.states.map(function (s) { return '<option value="' + s + '"' + (form.state === s ? ' selected' : '') + '>' + NAMES[s] + '</option>'; }).join('') + '</select><small class="mc-fe" id="mc-state-e"></small></label>' + field('zip', 'ZIP code', 'postal-code', { half: 1, attr: 'inputmode="numeric" maxlength="10"' }) +
+      '<label class="mc-f half"><span>State <i aria-hidden="true">*</i></span><select id="mc-state" name="state" autocomplete="address-level1">' + store.states.map(function (s) { return '<option value="' + s + '"' + (form.state === s ? ' selected' : '') + '>' + NAMES[s] + '</option>'; }).join('') + '</select><small class="mc-fe" id="mc-state-e"></small></label>' + field('zip', 'ZIP code', 'postal-code', { half: 1, attr: 'inputmode="numeric" maxlength="10"' })) +
       field('notes', 'Notes for us (optional)', 'off', { opt: 1, attr: 'maxlength="500"' }) + '</div></div>' +
       '<div id="mc-total"></div><p class="mc-err" id="mc-err" role="alert"></p>' +
       '<div class="mc-wallets"><button id="mc-apple" type="button" aria-label="Pay with Apple Pay" hidden></button><div id="mc-google" hidden></div></div><div class="mc-or" id="mc-or" hidden>or pay with card</div>' +
@@ -229,7 +245,7 @@
   };
   function totals() {
     $('mc-total').innerHTML = '<div class="mc-sum s"><span>Subtotal</span><span>' + usd(subtotal()) + '</span></div>' + (gift.on ? '<div class="mc-sum s"><span>Gift packaging</span><span>' + usd(giftFee()) + '</span></div>' : '') +
-      '<div class="mc-sum s"><span>' + (method === 'usps' ? 'USPS shipping' + (stack[stack.length - 1] === 'checkout' ? ' · ' + day(store.shipDate) : '') : 'Local delivery') + '</span><span>' + (fee() ? usd(fee()) : 'Free') + '</span></div><div class="mc-sum"><span>Total</span><b>' + usd(total()) + '</b></div>';
+      '<div class="mc-sum s"><span>' + (method === 'usps' ? 'USPS shipping' + (stack[stack.length - 1] === 'checkout' ? ' · ' + day(store.shipDate) : '') : 'Pickup in St. Cloud') + '</span><span>' + (fee() ? usd(fee()) : 'Free') + '</span></div><div class="mc-sum"><span>Total</span><b>' + usd(total()) + '</b></div>';
     if (card && !busy && $('mc-pay')) $('mc-pay').textContent = 'Pay ' + usd(total());
     if (payReq) payReq.update({ total: { amount: (total() / 100).toFixed(2), label: "Maria's Cookies" } });
   }
@@ -296,10 +312,11 @@
   async function pay(how) {
     if (busy || !how) return;
     var first = null;
-    Array.from($('mc-form').querySelectorAll('input[name]')).forEach(function (i) { if (!check(i) && !first) first = i; });
+    Array.from($('mc-form').querySelectorAll('input[name],select[name]')).forEach(function (i) { if (!check(i) && !first) first = i; });
     if (first) { $('mc-err').textContent = 'Please fill in the fields marked in red.'; first.focus(); return first.scrollIntoView({ block: 'center' }); }
-    var c = {}; ['name', 'email', 'phone', 'address', 'unit', 'city', 'state', 'zip', 'notes'].forEach(function (k) { c[k] = $('mc-' + k).value.trim(); });
-    if (!$('mc-unit').required) c.unit = '';
+    var c = {}; ['name', 'email', 'phone', 'address', 'unit', 'city', 'state', 'zip', 'notes'].forEach(function (k) { c[k] = $('mc-' + k) ? $('mc-' + k).value.trim() : ''; });
+    if ($('mc-unit') && !$('mc-unit').required) c.unit = '';
+    var pday = $('mc-pickday') ? $('mc-pickday').value : undefined, phour = $('mc-picktime') ? +$('mc-picktime').value : undefined;
     var sumNow = total(), names = c.name.split(/\s+/), t;
     busy = true; $('mc-fields').inert = true; $('mc-err').textContent = ''; $('mc-pay').disabled = true; $('mc-pay').textContent = 'Processing…';
     try {
@@ -312,7 +329,7 @@
     var r, d;
     try {
       r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + KEY },
-        body: JSON.stringify({ orderId: orderId, sourceId: t.token, method: method, customer: c, expectedTotal: sumNow, items: cart, gift: gift.on, giftMessage: gift.on ? gift.msg : '', marketing: !!form.marketing, policy: policyOk }) });
+        body: JSON.stringify({ orderId: orderId, sourceId: t.token, method: method, customer: c, expectedTotal: sumNow, items: cart, gift: gift.on, giftMessage: gift.on ? gift.msg : '', marketing: !!form.marketing, policy: policyOk, pickupDate: pday, pickupHour: phour }) });
       d = await r.json();
     } catch (e) {
       // Same orderId is kept on purpose: trying again can never charge twice.
@@ -321,7 +338,7 @@
     if (d.ok) {
       busy = false; done = true; cart = []; save(); orderId = null; gift = { on: false, msg: '' }; policyOk = false; dropCard(); load();
       var link = /^https:\/\/([a-z]+\.)?squareup(sandbox)?\.com\//.test(d.receiptUrl || '') ? '<a class="mc-alt" target="_blank" rel="noopener" href="' + esc(d.receiptUrl) + '">View receipt</a>' : '';
-      return draw('Thank you!', '<div class="mc-ok"><img src="/logo.jpg" alt=""><p class="serif">Order #' + esc(d.number) + ' is in.</p><p class="mc-note c">You paid ' + usd(d.total) + '.' + (d.shipDate ? ' Your cookies ship <b>' + day(d.shipDate) + '</b>.' : '') + ' We\'ll be in touch at ' + esc(c.email) + ' or ' + esc(c.phone) + '.</p>' + link + '<button class="mc-go" type="button" data-act="close">Done</button></div>');
+      return draw('Thank you!', '<div class="mc-ok"><img src="/logo.jpg" alt=""><p class="serif">Order #' + esc(d.number) + ' is in.</p><p class="mc-note c">You paid ' + usd(d.total) + '.' + (d.shipDate ? ' Your cookies ship <b>' + day(d.shipDate) + '</b>.' : d.pickupDate ? ' Pick them up <b>' + day(d.pickupDate) + ', ' + slot(d.pickupHour) + '</b>, ' + esc(place()) + '.' : '') + ' We\'ll be in touch at ' + esc(c.email) + ' or ' + esc(c.phone) + '.</p>' + link + '<button class="mc-go" type="button" data-act="close">Done</button></div>');
     }
     if (r.status === 400) {
       var stop = /contact us/i.test(d.error);
@@ -343,7 +360,7 @@
     else if (a === 'plus') { if (canAdd(cart[x])) cart[x].qty++; save(); views.cart(); }
     else if (a === 'minus') { if (--cart[x].qty < 1) cart.splice(x, 1); save(); views.cart(); }
     else if (a === 'checkout') {
-      if (!policyOk) { $('mc-polbox').classList.add('bad'); $('mc-err').textContent = 'Please accept the Shipping Policy to continue.'; return $('mc-policy').focus(); }
+      if (!policyOk) { $('mc-polbox').classList.add('bad'); $('mc-err').textContent = 'Please accept the policy to continue.'; return $('mc-policy').focus(); }
       go('checkout');
     }
   });
@@ -352,12 +369,12 @@
     if (i.id === 'mc-gift') { gift.on = i.checked; $('mc-giftmsg').hidden = !gift.on; totals(); if (gift.on) $('mc-giftmsg').focus(); }
     else if (i.id === 'mc-policy') { policyOk = i.checked; $('mc-polbox').classList.remove('bad'); $('mc-err').textContent = ''; }
     else if (i.id === 'mc-marketing') form.marketing = i.checked;
-    else if (i.name === 'method') { method = i.value; totals(); }
+    else if (i.name === 'method') { setMethod(i.value); views.cart(); }
     else if (i.name === 'home') {
       form.home = i.value;
       var u = $('mc-unit'); u.required = i.value === 'apt'; u.closest('.mc-f').hidden = !u.required;
       $('mc-home-e').textContent = ''; root.querySelectorAll('[name=home]').forEach(function (x) { x.classList.remove('bad'); }); if (u.required) u.focus();
-    } else if (i.form && i.form.id === 'mc-form') { form[i.name] = i.value; if (i.tagName === 'INPUT') check(i); if (!$('mc-form').querySelector('.bad')) $('mc-err').textContent = ''; }
+    } else if (i.form && i.form.id === 'mc-form') { form[i.name] = i.value; check(i); if (!$('mc-form').querySelector('.bad')) $('mc-err').textContent = ''; }
   });
   root.addEventListener('input', function (e) {
     var i = e.target;
