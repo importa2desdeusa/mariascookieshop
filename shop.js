@@ -197,7 +197,7 @@
       ['Delays', 'Once USPS has your box, its arrival depends on them. Weather and holidays can add days. If you need it for a special date, order early.'],
       ['Lost or damaged boxes', 'Write to us within 48 hours of the delivery date with your order number, and a photo if the box arrived damaged. We will open a claim with USPS and follow it with you until there is an answer.'],
       ['Keeping them fresh', 'Every cookie is sealed. They keep up to 7 days at room temperature and up to 1 month in the freezer.'],
-      ['Allergens', 'Each flavor lists its ingredients. All our cookies are made in the same home kitchen, so traces of other allergens are possible.'],
+      ['Allergens', 'Each flavor lists its ingredients. Our home kitchen uses wheat, milk, eggs, soy and hazelnuts (tree nuts), so any cookie may contain traces of them.'],
       ['Questions', 'mariascookies.shop@gmail.com or @mariascookies.shop on Instagram.']
     ].map(function (x) { return '<h4>' + x[0] + '</h4><p>' + esc(x[1]) + '</p>'; }).join('') + '</div><button class="mc-go" style="margin-top:22px" type="button" data-act="' + (stack.length > 1 ? 'agree' : 'close') + '">' + (stack.length > 1 ? 'I agree' : 'Got it') + '</button>');
   };
