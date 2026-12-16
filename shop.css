@@ -177,3 +177,6 @@ header{padding-top:8px;padding-bottom:8px}
 .mc-chat{display:flex;flex-direction:column;gap:10px;margin-top:18px}
 a.mc-go.chat{text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center}
 a.mc-go.chat.alt{background:none;border:1.5px solid var(--brown);color:var(--brown)}
+.mc-few{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px}
+.mc-few button{min-height:52px;border:1.5px solid var(--line);border-radius:16px;background:#fff;color:var(--brown);font:700 20px var(--round);cursor:pointer}
+.mc-few [aria-checked=true]{background:var(--brown);border-color:var(--brown);color:var(--cream)}

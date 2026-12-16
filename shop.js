@@ -95,8 +95,9 @@
   function where() { return store.states.length > 1 ? 'anywhere in the U.S. and Puerto Rico' : 'anywhere in Florida'; }
   function boxes() { return store.products.filter(function (p) { return p.has_flavors && (store.pickup ? p.cookies > 1 || method === 'pickup' : p.ships); }); }
   // Small orders are arranged by chat with Maria.
-  var PHONE = '13213102575', HELLO = "Hi Maria's Cookies! I'd like to order ___ cookies. I'm in ___.";
+  var PHONE = '13213102575', few = 3;
   function chatLinks() {
+    var HELLO = "Hi! I'd love to order " + few + (few > 1 ? ' cookies' : ' cookie') + '. Which flavors do you have this week?';
     return '<a class="mc-go chat" target="_blank" rel="noopener" href="https://wa.me/' + PHONE + '?text=' + encodeURIComponent(HELLO) + '">WhatsApp</a><a class="mc-go chat alt" href="sms:+' + PHONE + '?&body=' + encodeURIComponent(HELLO) + '">Text us</a>';
   }
   // Single cookies (pickup only) have no box to fill: any number goes.
@@ -211,8 +212,9 @@
 
   views.chat = function () {
     var one = product('stuffed'), three = product('box3');
-    draw('Fewer than 6?', '<p class="mc-note">Tell us how many cookies you want and where you are. We will answer with the flavors, the total and how to get them to you in the St. Cloud area.</p>' +
-      (one ? '<div class="mc-sum s"><span>Single stuffed cookie</span><b>' + usd(one.price_cents) + '</b></div>' : '') + (three ? '<div class="mc-sum s"><span>Box of 3</span><b>' + usd(three.price_cents) + '</b></div>' : '') + '<div class="mc-chat">' + chatLinks() + '</div>');
+    draw('Fewer than 6?', '<p class="mc-note">How many would you like?</p><div class="mc-few" role="radiogroup" aria-label="How many cookies">' + [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" role="radio" aria-checked="' + (n === few) + '" data-act="few" data-x="' + n + '">' + n + '</button>'; }).join('') + '</div>' +
+      (one ? '<div class="mc-sum s"><span>Each stuffed cookie</span><b>' + usd(one.price_cents) + '</b></div>' : '') + (three ? '<div class="mc-sum s"><span>Box of 3</span><b>' + usd(three.price_cents) + '</b></div>' : '') +
+      '<div class="mc-chat">' + chatLinks() + '</div><p class="mc-note c">For the St. Cloud area. We answer with the flavors and how to get them to you.</p>');
   };
 
   // ---- shipping policy ----
@@ -369,6 +371,7 @@
     if (b.closest('label')) e.preventDefault();
     if (a === 'close') close();
     else if (a === 'back') back();
+    else if (a === 'few') { few = x; views.chat(); root.querySelector('.mc-few [aria-checked=true]').focus(); }
     else if (a === 'policy') go('policy');
     else if (a === 'agree') { policyOk = true; back(); }
     else if (a === 'plus') { if (canAdd(cart[x])) cart[x].qty++; save(); views.cart(); }
