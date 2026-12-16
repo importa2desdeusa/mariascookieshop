@@ -173,7 +173,7 @@
     footer .legal{font-size:13px;max-width:60em}
   }
 </style>
-<link rel="stylesheet" href="/shop.css?v=6">
+<link rel="stylesheet" href="/shop.css?v=7">
 <meta name="robots" content="noindex">
 </head>
 <body>
@@ -197,13 +197,6 @@
     </a>
   </header>
 
-  <div class="install" id="install" role="region" aria-label="Get the app">
-    <img src="/icons/icon-192.png" alt="">
-    <div class="t"><b>Get the Maria's Cookies app</b><span id="install-msg">Order faster from your home screen.</span></div>
-    <button class="go" id="install-btn" type="button">Install</button>
-    <button class="x" id="install-x" type="button" aria-label="Close">&times;</button>
-  </div>
-
   <div class="garland-wide garland-top" aria-hidden="true"></div>
   <svg class="garland" aria-hidden="true" viewBox="0 0 390 60">
     <path d="M0 6 Q 48.75 42 97.5 6 Q 146.25 42 195 6 Q 243.75 42 292.5 6 Q 341.25 42 390 6" stroke="#2F5D3A" stroke-width="12" fill="none" stroke-linecap="round"/>
@@ -221,6 +214,13 @@
     <p class="alg"><b>Allergen notice</b>Our home kitchen uses wheat, milk, eggs, soy and hazelnuts (tree nuts). All our cookies are made there, so any cookie may contain traces of them. Tap "Ingredients" to see what each flavor contains. If you have an allergy, write to us before you order.</p>
     <div id="mc-menu"><p class="lead">Warming up the oven...</p></div>
   </section>
+
+  <div class="install" id="install" role="region" aria-label="Get the app">
+    <img src="/icons/icon-192.png" alt="">
+    <div class="t"><b>Get the Maria's Cookies app</b><span id="install-msg">Order faster from your home screen.</span></div>
+    <button class="go" id="install-btn" type="button">Install</button>
+    <button class="x" id="install-x" type="button" aria-label="Close">&times;</button>
+  </div>
 
   <section class="hero">
     <div class="photo" style="aspect-ratio:1/1"><img src="/logo.jpg" alt="Maria's Cookies"></div>
@@ -318,6 +318,6 @@
   x.addEventListener('click',function(){box.classList.remove('show');try{localStorage.setItem('mc-install-closed','1');}catch(e){}});
 })();
 </script>
-<script src="/shop.js?v=6"></script>
+<script src="/shop.js?v=7"></script>
 </body>
 </html>

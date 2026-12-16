@@ -383,7 +383,9 @@
     go(a.hasAttribute('data-policy') ? 'policy' : 'cart');
   });
   function load() {
-    return fetch(API, { headers: { Authorization: 'Bearer ' + KEY } }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { store = d; tidy(); }).catch(function () {}).then(function () { if (!stack.length) drawMenu(); });
+    return fetch(API, { headers: { Authorization: 'Bearer ' + KEY } }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { store = d; try { localStorage.setItem('mc-store', JSON.stringify(d)); } catch (e) {} tidy(); }).catch(function () {}).then(function () { if (!stack.length) drawMenu(); });
   }
+  // Show the last known menu at once; the fresh one replaces it a moment later, and the server re-checks everything when paying.
+  try { store = JSON.parse(localStorage.getItem('mc-store')); if (store) { tidy(); drawMenu(); } } catch (e) { store = null; }
   load();
 })();
