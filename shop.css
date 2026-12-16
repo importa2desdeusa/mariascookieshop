@@ -162,3 +162,5 @@
   .hero h2.big{text-align:center}
   .hero .pill{align-self:center;justify-self:center}
 }
+.brand img:not(.wm){width:58px;height:58px}
+header{padding-top:8px;padding-bottom:8px}
