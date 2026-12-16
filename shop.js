@@ -3,6 +3,8 @@
   var API = 'https://umprnellfgpuaviemmzx.supabase.co/functions/v1/checkout';
   // Public key: it only identifies the project, it gives no access to orders.
   var KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVtcHJuZWxsZmdwdWF2aWVtbXp4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNDAyNjMsImV4cCI6MjExMjkxNjI2M30.C6uRwiW0WjsDdzLkpzr5w1s_ti_p07ejERjJFg9HjBQ';
+  // Pickup stays hidden until the state confirms in writing that it is allowed.
+  var PICKUP_OPEN = false;
   var store = null, cart = [], card = null, gpay = null, apay = null, payReq = null, orderId = null, busy = false, method = null;
   try { method = localStorage.getItem('mc-method'); } catch (e) {}
   try { cart = JSON.parse(localStorage.getItem('mc-cart')) || []; } catch (e) {}
@@ -26,7 +28,7 @@
   // Drop lines whose product or flavor is gone since the last visit.
   function tidy() {
     cart = cart.filter(function (i) {
-      return i && product(i.sku) && i.qty > 0 && (i.flavors || []).every(function (f) { return flavor(f.id); });
+      return i && product(i.sku) && (store.pickup || product(i.sku).ships) && i.qty > 0 && (i.flavors || []).every(function (f) { return flavor(f.id); });
     });
     save();
   }
@@ -91,7 +93,12 @@
   function setMethod(m) { method = m; try { localStorage.setItem('mc-method', m); } catch (e) {} }
   function day(iso) { return new Date(iso + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }); }
   function where() { return store.states.length > 1 ? 'anywhere in the U.S. and Puerto Rico' : 'anywhere in Florida'; }
-  function boxes() { return store.products.filter(function (p) { return p.has_flavors && (p.cookies > 1 || method === 'pickup'); }); }
+  function boxes() { return store.products.filter(function (p) { return p.has_flavors && (store.pickup ? p.cookies > 1 || method === 'pickup' : p.ships); }); }
+  // Small orders are arranged by chat with Maria.
+  var PHONE = '13213102575', HELLO = "Hi Maria's Cookies! I'd like to order ___ cookies. I'm in ___.";
+  function chatLinks() {
+    return '<a class="mc-go chat" target="_blank" rel="noopener" href="https://wa.me/' + PHONE + '?text=' + encodeURIComponent(HELLO) + '">WhatsApp</a><a class="mc-go chat alt" href="sms:+' + PHONE + '?&body=' + encodeURIComponent(HELLO) + '">Text us</a>';
+  }
   // Single cookies (pickup only) have no box to fill: any number goes.
   function room(p) { return p.cookies > 1 ? p.cookies : 24; }
   function tidyBox() {
@@ -113,7 +120,7 @@
     var open = Array.from(document.querySelectorAll('#mc-menu details[open]')).map(function (d) { return d.dataset.id; });
     $('mc-menu').innerHTML = (store.pickup ? '<div class="mb-how" role="radiogroup" aria-label="How you get them">' + [['pickup', 'Pick up', 'in St. Cloud'], ['usps', 'Ship it', where().replace('anywhere ', '')]].map(function (o) {
       return '<button type="button" role="radio" aria-checked="' + (method === o[0]) + '" data-do="how" data-how="' + o[0] + '"><b>' + o[1] + '</b> <span>' + o[2] + '</span></button>';
-    }).join('') + '</div>' : '') + '<div class="mb-sizes n' + boxes().length + '" role="radiogroup" aria-label="Box size">' + boxes().map(function (b) {
+    }).join('') + '</div>' : '') + '<div class="mb-sizes n' + (boxes().length + (store.pickup ? 0 : 1)) + '" role="radiogroup" aria-label="Box size">' + (store.pickup ? '' : '<button class="mb-size" type="button" data-do="chat"><b>1 to 5</b><strong>Chat</strong><span>with us</span></button>') + boxes().map(function (b) {
       var ok = canBuy(b);
       return '<button class="mb-size" type="button" role="radio" aria-checked="' + (b.sku === box.sku) + '" data-do="size" data-sku="' + b.sku + '"' + (ok ? '' : ' disabled') + '><b>' + (b.cookies > 1 ? 'Box of ' + b.cookies : 'Single') + '</b><strong>$' + price(b) / 100 + '</strong><span>' + (method === 'pickup' ? (b.cookies > 1 ? 'Free pickup' : 'each') : !ok ? 'Pickup only' : b.ship_included ? 'Free shipping' : '+ $' + store.uspsFee / 100 + ' shipping') + '</span></button>';
     }).join('') + '</div><div class="mb-grid">' + store.flavors.map(function (f) {
@@ -155,6 +162,7 @@
     var b = e.target.closest('[data-do]'); if (!b || !store) return;
     var a = b.dataset.do, id = b.dataset.id, bx = product(box.sku), size = room(bx);
     if (a === 'cart') return go('cart');
+    if (a === 'chat') return go('chat');
     if (a === 'how') setMethod(b.dataset.how);
     else if (a === 'size') box.sku = b.dataset.sku;
     else if (a === 'more') { if (sum(box.n) >= size) return nudge(); box.n[id] = (box.n[id] || 0) + 1; }
@@ -196,15 +204,21 @@
       '<textarea id="mc-giftmsg" maxlength="200" aria-label="Gift message" placeholder="Write your message"' + (gift.on ? '' : ' hidden') + '>' + esc(gift.msg) + '</textarea></div>' +
       (method === 'usps' && !store.pickup ? '<div class="mc-ship"><span>Ships by USPS</span><b>' + day(store.shipDate) + '</b></div>' : '') +
       '<div id="mc-total"></div>' +
-      '<label class="mc-check" id="mc-polbox"><input type="checkbox" id="mc-policy"' + (policyOk ? ' checked' : '') + '><span>I agree to the <button class="mc-link" type="button" data-act="policy">Shipping and Pickup Policy</button></span></label>' +
+      '<label class="mc-check" id="mc-polbox"><input type="checkbox" id="mc-policy"' + (policyOk ? ' checked' : '') + '><span>I agree to the <button class="mc-link" type="button" data-act="policy">' + (store.pickup ? 'Shipping and Pickup Policy' : 'Shipping Policy') + '</button></span></label>' +
       '<p class="mc-err" id="mc-err" role="alert"></p><button class="mc-go" type="button" data-act="checkout">Checkout</button>');
     totals();
+  };
+
+  views.chat = function () {
+    var one = product('stuffed'), three = product('box3');
+    draw('Fewer than 6?', '<p class="mc-note">Tell us how many cookies you want and where you are. We will answer with the flavors, the total and how to get them to you in the St. Cloud area.</p>' +
+      (one ? '<div class="mc-sum s"><span>Single stuffed cookie</span><b>' + usd(one.price_cents) + '</b></div>' : '') + (three ? '<div class="mc-sum s"><span>Box of 3</span><b>' + usd(three.price_cents) + '</b></div>' : '') + '<div class="mc-chat">' + chatLinks() + '</div>');
   };
 
   // ---- shipping policy ----
   views.policy = function () {
     draw('Our policy', '<div class="mc-pol"><p>Short and clear. By placing an order, you agree to this.</p>' + [
-      ['Picking up', 'Pickup is by appointment in St. Cloud, every day from ' + (store.pickup ? hour(store.pickup.from) + ' to ' + hour(store.pickup.to) : '9 AM to 7 PM') + '. Choose your day and time at checkout and bring your order number. If you are running late or need another time, write to us that same day.'],
+      store.pickup ? ['Picking up', 'Pickup is by appointment in St. Cloud, every day from ' + (store.pickup ? hour(store.pickup.from) + ' to ' + hour(store.pickup.to) : '9 AM to 7 PM') + '. Choose your day and time at checkout and bring your order number. If you are running late or need another time, write to us that same day.'] : ['Fewer than 6 cookies', 'Small orders are arranged with us by WhatsApp or text, (321) 310-2575. You pay before we meet, and we agree on the day, time and place together.'],
       ['When boxes ship', 'Boxes leave Monday to Thursday, on the first shipping day after your order. Your cart shows the exact date. We pause on postal holidays.'],
       ['Where we ship', 'Boxes of 6 and 12 travel by USPS ' + where() + '. Shipping is ' + usd(store.uspsFee) + ' per order, and it is free with a box of 12.'],
       ['Your address', 'We print the label exactly as you type it, so please check it twice. If a box comes back because of a wrong or incomplete address, we can send it again with a new shipping fee.'],
@@ -393,16 +407,16 @@
     }
   });
   document.addEventListener('click', function (e) {
-    var a = e.target.closest('[data-cart],[data-order],[data-policy]');
+    var a = e.target.closest('[data-cart],[data-order],[data-policy],[data-chat]');
     if (!a) return;
     e.preventDefault();
     if (a.hasAttribute('data-order') || !store || !store.ready) return $('menu').scrollIntoView({ behavior: 'smooth' });
-    go(a.hasAttribute('data-policy') ? 'policy' : 'cart');
+    go(a.hasAttribute('data-policy') ? 'policy' : a.hasAttribute('data-chat') ? 'chat' : 'cart');
   });
   function load() {
-    return fetch(API, { headers: { Authorization: 'Bearer ' + KEY } }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { store = d; try { localStorage.setItem('mc-store', JSON.stringify(d)); } catch (e) {} tidy(); }).catch(function () {}).then(function () { if (!stack.length) drawMenu(); });
+    return fetch(API, { headers: { Authorization: 'Bearer ' + KEY } }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { if (!PICKUP_OPEN) d.pickup = null; store = d; try { localStorage.setItem('mc-store', JSON.stringify(d)); } catch (e) {} tidy(); }).catch(function () {}).then(function () { if (!stack.length) drawMenu(); });
   }
   // Show the last known menu at once; the fresh one replaces it a moment later, and the server re-checks everything when paying.
-  try { store = JSON.parse(localStorage.getItem('mc-store')); if (store) { tidy(); drawMenu(); } } catch (e) { store = null; }
+  try { store = JSON.parse(localStorage.getItem('mc-store')); if (store) { if (!PICKUP_OPEN) store.pickup = null; tidy(); drawMenu(); } } catch (e) { store = null; }
   load();
 })();
