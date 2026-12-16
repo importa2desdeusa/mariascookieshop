@@ -97,7 +97,7 @@
   // Small orders are arranged by chat with Maria.
   var PHONE = '13213102575', few = 3;
   function chatLinks() {
-    var HELLO = "Hi! I'm near St. Cloud and I'd love to order " + few + (few > 1 ? ' cookies' : ' cookie') + '. Which flavors do you have this week?';
+    var HELLO = "Hi! I'd love to order " + few + (few > 1 ? ' cookies' : ' cookie') + ' and meet you in St. Cloud. Which flavors do you have, and when can we meet?';
     return '<a class="mc-go chat" target="_blank" rel="noopener" href="https://wa.me/' + PHONE + '?text=' + encodeURIComponent(HELLO) + '">WhatsApp</a><a class="mc-go chat alt" href="sms:+' + PHONE + '?&body=' + encodeURIComponent(HELLO) + '">Text us</a>';
   }
   // Single cookies (pickup only) have no box to fill: any number goes.
@@ -121,7 +121,7 @@
     var open = Array.from(document.querySelectorAll('#mc-menu details[open]')).map(function (d) { return d.dataset.id; });
     $('mc-menu').innerHTML = (store.pickup ? '<div class="mb-how" role="radiogroup" aria-label="How you get them">' + [['pickup', 'Pick up', 'in St. Cloud'], ['usps', 'Ship it', where().replace('anywhere ', '')]].map(function (o) {
       return '<button type="button" role="radio" aria-checked="' + (method === o[0]) + '" data-do="how" data-how="' + o[0] + '"><b>' + o[1] + '</b> <span>' + o[2] + '</span></button>';
-    }).join('') + '</div>' : '') + '<div class="mb-sizes n' + (boxes().length + (store.pickup ? 0 : 1)) + '" role="radiogroup" aria-label="Box size">' + (store.pickup ? '' : '<button class="mb-size" type="button" data-do="chat"><b>St. Cloud</b><strong>From $5</strong><span>No shipping</span></button>') + boxes().map(function (b) {
+    }).join('') + '</div>' : '') + '<div class="mb-sizes n' + (boxes().length + (store.pickup ? 0 : 1)) + '" role="radiogroup" aria-label="Box size">' + (store.pickup ? '' : '<button class="mb-size" type="button" data-do="chat"><b>Meet us</b><strong>From $5</strong><span>in St. Cloud</span></button>') + boxes().map(function (b) {
       var ok = canBuy(b);
       return '<button class="mb-size" type="button" role="radio" aria-checked="' + (b.sku === box.sku) + '" data-do="size" data-sku="' + b.sku + '"' + (ok ? '' : ' disabled') + '><b>' + (b.cookies > 1 ? 'Box of ' + b.cookies : 'Single') + '</b><strong>$' + price(b) / 100 + '</strong><span>' + (method === 'pickup' ? (b.cookies > 1 ? 'Free pickup' : 'each') : !ok ? 'Pickup only' : b.ship_included ? 'Free shipping' : '+ $' + store.uspsFee / 100 + ' shipping') + '</span></button>';
     }).join('') + '</div><div class="mb-grid">' + store.flavors.map(function (f) {
@@ -219,15 +219,15 @@
     }, 0);
   }
   views.chat = function () {
-    draw('Near St. Cloud?', '<p class="mc-tip" style="margin:0 0 16px"><b>No shipping to pay.</b> We hand you your cookies in person in the St. Cloud area.</p><p class="mc-note">How many would you like?</p><div class="mc-few" role="radiogroup" aria-label="How many cookies">' + [1, 2, 3, 4, 5, 6, 12].map(function (n) { return '<button type="button" role="radio" aria-checked="' + (n === few) + '" data-act="few" data-x="' + n + '">' + n + '</button>'; }).join('') + '</div>' +
-      '<div class="mc-sum s"><span>Shipping</span><span>Free</span></div><div class="mc-sum"><span>Total</span><b>' + usd(localTotal(few)) + '</b></div>' +
-      '<div class="mc-chat">' + chatLinks() + '</div><p class="mc-note c">Send the message and we will answer with the flavors, the day and the meeting point.</p>');
+    draw('Meet us in St. Cloud', '<p class="mc-tip" style="margin:0 0 16px"><b>No shipping to pay.</b> Write to us, we agree on a day and a meeting point in St. Cloud, and you come get your cookies.</p><p class="mc-note">How many would you like?</p><div class="mc-few" role="radiogroup" aria-label="How many cookies">' + [1, 2, 3, 4, 5, 6, 12].map(function (n) { return '<button type="button" role="radio" aria-checked="' + (n === few) + '" data-act="few" data-x="' + n + '">' + n + '</button>'; }).join('') + '</div>' +
+      '<div class="mc-sum s"><span>Meet up in St. Cloud</span><span>Free</span></div><div class="mc-sum"><span>Total</span><b>' + usd(localTotal(few)) + '</b></div>' +
+      '<div class="mc-chat">' + chatLinks() + '</div><p class="mc-note c">We will answer with the flavors, the time and the meeting point.</p>');
   };
 
   // ---- shipping policy ----
   views.policy = function () {
     draw('Our policy', '<div class="mc-pol"><p>Short and clear. By placing an order, you agree to this.</p>' + [
-      store.pickup ? ['Picking up', 'Pickup is by appointment in St. Cloud, every day from ' + (store.pickup ? hour(store.pickup.from) + ' to ' + hour(store.pickup.to) : '9 AM to 7 PM') + '. Choose your day and time at checkout and bring your order number. If you are running late or need another time, write to us that same day.'] : ['St. Cloud area', 'No shipping fee. Orders near St. Cloud are arranged with us by WhatsApp or text, (321) 310-2575. You pay before we meet, and we agree on the day, time and place together.'],
+      store.pickup ? ['Picking up', 'Pickup is by appointment in St. Cloud, every day from ' + (store.pickup ? hour(store.pickup.from) + ' to ' + hour(store.pickup.to) : '9 AM to 7 PM') + '. Choose your day and time at checkout and bring your order number. If you are running late or need another time, write to us that same day.'] : ['Meeting us in St. Cloud', 'Write to us by WhatsApp or text, (321) 310-2575, and we will agree on a day, a time and a meeting point in St. Cloud, where you come get your cookies. You pay before we meet. It has no shipping fee, and home delivery is by USPS only.'],
       ['When boxes ship', 'Boxes leave Monday to Thursday, on the first shipping day after your order. Your cart shows the exact date. We pause on postal holidays.'],
       ['Where we ship', 'Boxes of 6 and 12 travel by USPS ' + where() + '. Shipping is ' + usd(store.uspsFee) + ' per order, and it is free with a box of 12.'],
       ['Your address', 'We print the label exactly as you type it, so please check it twice. If a box comes back because of a wrong or incomplete address, we can send it again with a new shipping fee.'],
