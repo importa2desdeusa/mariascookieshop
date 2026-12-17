@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Maria's Cookies | Homemade stuffed cookies in St. Cloud, FL</title>
 <meta name="description" content="Homemade stuffed cookies, mixed by hand and baked fresh every week in St. Cloud, Florida. Shipped to your door.">
 <meta property="og:title" content="Maria's Cookies">
@@ -174,6 +174,7 @@
   }
 </style>
 <link rel="stylesheet" href="/shop.css?v=14">
+<link rel="stylesheet" href="/app.css?v=1">
 </head>
 <body>
 <div class="wrap">
@@ -182,16 +183,16 @@
 
   <header>
     <span style="width:44px"></span>
-    <a class="brand" href="/">
+    <a class="brand" href="#order">
       <img src="/logo.jpg" alt="">
       <img class="wm" src="/marias-cookies-letras.png" alt="Maria's Cookies" width="720" height="209">
     </a>
     <nav class="nav" aria-label="Main">
-      <a href="#menu">Menu</a>
-      <a href="#delivery">Delivery</a>
-      <a href="#faq">Questions</a>
+      <a href="#order" data-tab="order">Order</a>
+      <a href="#my-orders" data-tab="my-orders">My orders</a>
+      <a href="#questions" data-tab="questions">Questions</a>
     </nav>
-    <a class="cart" href="#menu" data-cart role="button" aria-label="Open cart">
+    <a class="cart" href="#order" data-cart role="button" aria-label="Open cart">
       <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3A2418" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span id="cart-count" hidden></span>
     </a>
   </header>
@@ -214,47 +215,42 @@
     <circle cx="0" cy="7" r="3" fill="#E9B44C"/><circle cx="97.5" cy="7" r="3" fill="#E9B44C"/><circle cx="195" cy="7" r="3" fill="#E9B44C"/><circle cx="292.5" cy="7" r="3" fill="#E9B44C"/><circle cx="390" cy="7" r="3" fill="#E9B44C"/>
   </svg>
 
-  <section class="menu" id="menu" aria-label="This week's menu">
-    <h1 class="serif">This week's menu</h1>
-    <p class="lead">Homemade stuffed cookies, mixed by hand.</p>
-    <p class="alg"><b>Allergen notice</b>Our home kitchen uses wheat, milk, eggs, soy and hazelnuts (tree nuts). All our cookies are made there, so any cookie may contain traces of them. If you have an allergy, write to us before you order and we will tell you what each flavor contains.</p>
+  <main>
+  <section class="menu view" id="v-order" aria-label="Order">
+    <h1 class="serif">Order your cookies</h1>
+    <p class="lead"><span class="w-open">Pick your box. Pay.</span><span class="w-chat">Pick your box. Write to us.</span> We ship it, or meet us in St. Cloud.</p>
     <div id="mc-menu"><p class="lead">Warming up the oven...</p></div>
+    <p class="mixline"><b>No mixer. Ever.</b> Every batch is mixed by hand.</p>
+    <p class="alg"><b>Allergen notice</b>Our home kitchen uses wheat, milk, eggs, soy and hazelnuts (tree nuts). All our cookies are made there, so any cookie may contain traces of them. <span class="w-open">Tap "Ingredients" to see what each flavor contains. If you have an allergy, write to us before you order.</span><span class="w-chat">If you have an allergy, write to us before you order and we will tell you what each flavor contains.</span></p>
+    <p class="fine"><a href="#policy" data-policy>Read our policy</a></p>
+    <p class="fine">Maria's Cookies is a home bakery operating under Florida's Cottage Food Law (Florida Statute 500.80). Made in a cottage food operation that is not subject to Florida's food safety regulations.</p>
   </section>
 
-  <section class="hero">
-    <span class="pill">HOLIDAY SEASON</span>
-    <div style="display:flex;justify-content:center"><svg aria-hidden="true" width="64" height="38" viewBox="0 0 40 24"><path d="M20 14 C 12 4, 4 6, 2 10 C 6 10, 6 14, 10 14 C 8 18, 14 20, 20 14Z" fill="#2F5D3A"/><path d="M20 14 C 28 4, 36 6, 38 10 C 34 10, 34 14, 30 14 C 32 18, 26 20, 20 14Z" fill="#3E7A4C"/><circle cx="17" cy="16" r="3.2" fill="#B3262E"/><circle cx="23" cy="16" r="3.2" fill="#B3262E"/><circle cx="20" cy="11.5" r="3.2" fill="#B3262E"/></svg></div>
-    <span class="script">Merry &amp; sweet</span>
-    <h2 class="serif big">Homemade stuffed cookies, mixed by hand</h2>
-    <p class="lead">Thick, gooey and generously filled. New flavors every week, made at home in St. Cloud.</p>
-    <div class="row">
-      <a class="btn btn-dark" href="#menu" data-order>Order now</a>
-      </div>
+  <section class="menu view" id="v-my-orders" aria-label="My orders" hidden>
+    <h1 class="serif">My orders</h1>
+    <div id="mc-orders"></div>
   </section>
 
-  <section class="nomixer">
+  <section class="view" id="v-questions" aria-label="Questions" hidden>
+    <div class="menu qs">
+      <h1 class="serif">Questions</h1>
+      <div class="qgo"><a class="mc-go" href="#chat" data-chat>Write to us</a><a class="mc-go alt" href="#policy" data-policy>Read our policy</a></div>
+      <h2 class="serif">How you get them</h2>
+      <details class="q"><summary>Meet us in St. Cloud</summary><p>Order from 1 cookie and pay no shipping. <a href="#chat" data-chat>Write to us</a> by WhatsApp or text, we agree on a day and a meeting point, and you come get them.</p></details>
+      <details class="q"><summary>USPS shipping</summary><p>Boxes of 6 and 12, <span data-where>by mail</span>, $22 per order. Boxes leave Monday to Thursday, on the first shipping day after your order. The box of 12 ships free.</p></details>
+      <h2 class="serif">About the cookies</h2>
+      <details class="q"><summary>When are they baked?</summary><p>Fresh every week. What you see in the shop is this week's batch.</p></details>
+      <details class="q"><summary>Until when can I order?</summary><p>Each week's flavors are available while they last. When one sells out, it shows as sold out.</p></details>
+      <details class="q"><summary>How long do they keep?</summary><p>Up to 7 days fresh at room temperature, in their sealed wrap.</p></details>
+      <details class="q"><summary>Can I freeze them?</summary><p>Yes. Freeze them well wrapped for up to 1 month. Warm them 10 to 15 seconds in the microwave and they taste fresh-baked.</p></details>
+      <details class="q"><summary>What allergens do they have?</summary><p><span class="w-open">Tap "Ingredients" on each flavor in the menu.</span><span class="w-chat">Write to us and we will tell you what each flavor contains.</span> Every cookie also has a label listing ingredients and allergens. They are all made in the same home kitchen.</p></details>
+      <p class="alg"><b>Allergen notice</b>Our home kitchen uses wheat, milk, eggs, soy and hazelnuts (tree nuts). All our cookies are made there, so any cookie may contain traces of them. <span class="w-open">Tap "Ingredients" to see what each flavor contains. If you have an allergy, write to us before you order.</span><span class="w-chat">If you have an allergy, write to us before you order and we will tell you what each flavor contains.</span></p>
+    </div>
+    <section class="nomixer">
     <span class="eyebrow">THE MARIA'S WAY</span>
     <h2 class="serif">No mixer. Ever.</h2>
     <p>Every batch is mixed by hand, one bowl at a time. Nothing industrial, just real ingredients and a lot of love.</p>
   </section>
-
-  <section class="block how" id="delivery">
-    <h2 class="serif" style="margin-bottom:6px">How you get them</h2>
-    <div><b>Meet us in St. Cloud</b><span>Order from 1 cookie and pay no shipping. <a href="#chat" data-chat>Write to us</a> by WhatsApp or text, we agree on a day and a meeting point, and you come get them.</span></div>
-    <div><b>USPS shipping</b><span>Boxes of 6 and 12, <span data-where>by mail</span>, $22 per order. Boxes leave Monday to Thursday, on the first shipping day after your order. The box of 12 ships free.</span></div>
-    <div><b>Our policy</b><span><a href="#policy" data-policy>Read it here</a> before you order. It is short, we promise.</span></div>
-  </section>
-
-  <section class="block" id="faq">
-    <div style="display:flex;justify-content:center"><svg aria-hidden="true" width="40" height="24" viewBox="0 0 40 24"><path d="M20 14 C 12 4, 4 6, 2 10 C 6 10, 6 14, 10 14 C 8 18, 14 20, 20 14Z" fill="#2F5D3A"/><path d="M20 14 C 28 4, 36 6, 38 10 C 34 10, 34 14, 30 14 C 32 18, 26 20, 20 14Z" fill="#3E7A4C"/><circle cx="17" cy="16" r="3.2" fill="#B3262E"/><circle cx="23" cy="16" r="3.2" fill="#B3262E"/><circle cx="20" cy="11.5" r="3.2" fill="#B3262E"/></svg></div>
-    <h2 class="serif" style="margin-bottom:6px">Everything you need to know</h2>
-    <div class="faq"><b>When are they baked?</b><span>Fresh every week. What you see in the shop is this week's batch.</span></div>
-    <div class="faq"><b>Until when can I order?</b><span>Each week's flavors are available while they last. When one sells out, it shows as sold out.</span></div>
-    <div class="faq"><b>How long do they keep?</b><span>Up to 7 days fresh at room temperature, in their sealed wrap.</span></div>
-    <div class="faq"><b>Can I freeze them?</b><span>Yes. Freeze them well wrapped for up to 1 month. Warm them 10 to 15 seconds in the microwave and they taste fresh-baked.</span></div>
-    <div class="faq"><b>What allergens do they have?</b><span>Write to us and we will tell you what each flavor contains. Every cookie also has a label listing ingredients and allergens. They are all made in the same home kitchen.</span></div>
-  </section>
-
   <div class="garland-wide garland-foot" aria-hidden="true"></div>
   <svg class="garland" aria-hidden="true" viewBox="0 0 390 60">
     <path d="M0 6 Q 48.75 42 97.5 6 Q 146.25 42 195 6 Q 243.75 42 292.5 6 Q 341.25 42 390 6" stroke="#2F5D3A" stroke-width="12" fill="none" stroke-linecap="round"/>
@@ -270,13 +266,17 @@
     <img src="/logo.jpg" alt="Maria's Cookies logo">
     <span class="serif" style="font-size:26px">Maria's Cookies</span>
     <span style="font-size:14px;color:var(--line)">St. Cloud, Florida</span>
-    <a class="btn btn-light" href="#menu" data-order>Order now</a>
+    <a class="btn btn-light" href="#order">Order now</a>
     <a class="small" href="https://www.instagram.com/mariascookies.shop/">Instagram @mariascookies.shop</a>
     <span class="small">Secure payment by Square</span>
     <span class="legal">Maria's Cookies is a home bakery operating under Florida's Cottage Food Law (Florida Statute 500.80). Made in a cottage food operation that is not subject to Florida's food safety regulations.</span>
   </footer>
+  </section>
+</main>
+
 
 </div>
+<nav class="tabs" aria-label="Main"><a href="#order" data-tab="order"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>Order</a><a href="#my-orders" data-tab="my-orders"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>My orders</a><a href="#questions" data-tab="questions"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7"/><path d="M12 17h.01"/></svg>Questions</a></nav>
 <div class="sheet" id="guide" role="dialog" aria-modal="true" aria-labelledby="guide-t">
   <div class="card">
     <h3 id="guide-t">Add Maria's Cookies to your phone</h3>
@@ -317,6 +317,6 @@
   x.addEventListener('click',function(){box.classList.remove('show');try{localStorage.setItem('mc-install-closed','1');}catch(e){}});
 })();
 </script>
-<script src="/shop.js?v=13"></script>
+<script src="/app.js?v=1"></script>
 </body>
 </html>

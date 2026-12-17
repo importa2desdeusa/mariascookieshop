@@ -175,7 +175,7 @@
   }
 </style>
 <link rel="stylesheet" href="/shop.css?v=14">
-<link rel="stylesheet" href="/prueba-app.css?v=1">
+<link rel="stylesheet" href="/app.css?v=1">
 </head>
 <body>
 <div class="wrap">
@@ -219,10 +219,10 @@
   <main>
   <section class="menu view" id="v-order" aria-label="Order">
     <h1 class="serif">Order your cookies</h1>
-    <p class="lead">Pick your box. Pay. We ship it, or meet us in St. Cloud.</p>
+    <p class="lead"><span class="w-open">Pick your box. Pay.</span><span class="w-chat">Pick your box. Write to us.</span> We ship it, or meet us in St. Cloud.</p>
     <div id="mc-menu"><p class="lead">Warming up the oven...</p></div>
     <p class="mixline"><b>No mixer. Ever.</b> Every batch is mixed by hand.</p>
-    <p class="alg"><b>Allergen notice</b>Our home kitchen uses wheat, milk, eggs, soy and hazelnuts (tree nuts). All our cookies are made there, so any cookie may contain traces of them. Tap "Ingredients" to see what each flavor contains. If you have an allergy, write to us before you order.</p>
+    <p class="alg"><b>Allergen notice</b>Our home kitchen uses wheat, milk, eggs, soy and hazelnuts (tree nuts). All our cookies are made there, so any cookie may contain traces of them. <span class="w-open">Tap "Ingredients" to see what each flavor contains. If you have an allergy, write to us before you order.</span><span class="w-chat">If you have an allergy, write to us before you order and we will tell you what each flavor contains.</span></p>
     <p class="fine"><a href="#policy" data-policy>Read our policy</a></p>
     <p class="fine">Maria's Cookies is a home bakery operating under Florida's Cottage Food Law (Florida Statute 500.80). Made in a cottage food operation that is not subject to Florida's food safety regulations.</p>
   </section>
@@ -244,8 +244,8 @@
       <details class="q"><summary>Until when can I order?</summary><p>Each week's flavors are available while they last. When one sells out, it shows as sold out.</p></details>
       <details class="q"><summary>How long do they keep?</summary><p>Up to 7 days fresh at room temperature, in their sealed wrap.</p></details>
       <details class="q"><summary>Can I freeze them?</summary><p>Yes. Freeze them well wrapped for up to 1 month. Warm them 10 to 15 seconds in the microwave and they taste fresh-baked.</p></details>
-      <details class="q"><summary>What allergens do they have?</summary><p>Tap "Ingredients" on each flavor in the menu. Every cookie also has a label listing ingredients and allergens. They are all made in the same home kitchen.</p></details>
-      <p class="alg"><b>Allergen notice</b>Our home kitchen uses wheat, milk, eggs, soy and hazelnuts (tree nuts). All our cookies are made there, so any cookie may contain traces of them. Tap "Ingredients" to see what each flavor contains. If you have an allergy, write to us before you order.</p>
+      <details class="q"><summary>What allergens do they have?</summary><p><span class="w-open">Tap "Ingredients" on each flavor in the menu.</span><span class="w-chat">Write to us and we will tell you what each flavor contains.</span> Every cookie also has a label listing ingredients and allergens. They are all made in the same home kitchen.</p></details>
+      <p class="alg"><b>Allergen notice</b>Our home kitchen uses wheat, milk, eggs, soy and hazelnuts (tree nuts). All our cookies are made there, so any cookie may contain traces of them. <span class="w-open">Tap "Ingredients" to see what each flavor contains. If you have an allergy, write to us before you order.</span><span class="w-chat">If you have an allergy, write to us before you order and we will tell you what each flavor contains.</span></p>
     </div>
     <section class="nomixer">
     <span class="eyebrow">THE MARIA'S WAY</span>
@@ -269,7 +269,7 @@
     <span style="font-size:14px;color:var(--line)">St. Cloud, Florida</span>
     <a class="btn btn-light" href="#order">Order now</a>
     <a class="small" href="https://www.instagram.com/mariascookies.shop/">Instagram @mariascookies.shop</a>
-    <span class="small">Secure checkout by Square</span>
+    <span class="small">Secure payment by Square</span>
     <span class="legal">Maria's Cookies is a home bakery operating under Florida's Cottage Food Law (Florida Statute 500.80). Made in a cottage food operation that is not subject to Florida's food safety regulations.</span>
   </footer>
   </section>
@@ -318,6 +318,6 @@
   x.addEventListener('click',function(){box.classList.remove('show');try{localStorage.setItem('mc-install-closed','1');}catch(e){}});
 })();
 </script>
-<script src="/prueba-app.js?v=1"></script>
+<script src="/app.js?v=1"></script>
 </body>
 </html>

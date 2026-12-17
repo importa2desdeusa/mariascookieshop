@@ -85,3 +85,9 @@ a.mc-go.alt{background:none;border:1.5px solid var(--brown);color:var(--brown)}
   .it .mc-step{flex:1 0 100%;justify-content:flex-end}
   .cats button{font-size:13px}
 }
+/* Until online payments are on, orders come in by chat: hide what only works with the cart. */
+body:not(.shop-open) .w-open,body.shop-open .w-chat,body:not(.shop-open) [data-tab=my-orders]{display:none}
+.tabs{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr}
+#mc-menu .mb-oven{padding:18px 16px;margin:0 0 12px}
+#mc-menu .mb-oven h3{font-size:22px;margin-bottom:4px}
+#mc-menu .mb-oven p{font-size:15px;line-height:1.4}

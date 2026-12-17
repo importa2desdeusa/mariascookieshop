@@ -172,12 +172,13 @@
   function drawMenu() {
     if (!store || !store.ready) { $('mc-menu').innerHTML = '<p class="lead">The shop is taking a short break. Please come back in a few minutes or write to us on Instagram @mariascookies.shop.</p>'; return; }
     document.querySelectorAll('[data-cart]').forEach(function (c) { c.style.visibility = shopOpen() ? '' : 'hidden'; });
+    document.body.classList.toggle('shop-open', shopOpen());
     tidyBox();
     var mail = cat === 'boxes';
     put($('mc-menu'), '<div class="cats" role="group" aria-label="How you get them">' + [['boxes', 'Boxes by mail'], ['meet', 'Meet us in St. Cloud']].map(function (c) {
       return '<button type="button" data-do="cat" data-id="' + c[0] + '" aria-pressed="' + (cat === c[0]) + '">' + c[1] + '</button>';
-    }).join('') + '</div>' + (mail ? boxes().map(function (b) {
-      return row(b.cookies, 'Box of ' + b.cookies, 'Choose your ' + b.cookies + ' cookies. ' + (b.ship_included ? 'Free shipping.' : '$' + store.uspsFee / 100 + ' USPS shipping.'), '$' + b.price_cents / 100, 'data-do="build" data-sku="' + b.sku + '"', 'Build');
+    }).join('') + '</div>' + (shopOpen() ? '' : '<div class="mb-oven"><h3>A fresh batch is in the oven</h3><p>This week\'s flavors are coming out soon. Choose how many you want and write to us to save yours.</p></div>') + (mail ? boxes().map(function (b) {
+      return row(b.cookies, 'Box of ' + b.cookies, 'Choose your ' + b.cookies + ' cookies. ' + (b.ship_included ? 'Free shipping.' : '$' + store.uspsFee / 100 + ' USPS shipping.'), '$' + b.price_cents / 100, 'data-do="build" data-sku="' + b.sku + '"', shopOpen() ? 'Build' : 'Order');
     }).join('') : [1, 3, 6, 12].map(function (n) {
       return row(n, n === 1 ? '1 cookie' : 'Box of ' + n, 'Zero shipping. We agree on a day and a meeting point.', '$' + localTotal(n) / 100, 'data-do="meet" data-id="' + n + '"', 'Order');
     }).join('')) + (shopOpen() && store.flavors.length ? '<h2 class="serif">This week\'s flavors</h2>' + store.flavors.map(function (f) { return flavorRow(f); }).join('') : ''));
