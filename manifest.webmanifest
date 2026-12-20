@@ -16,6 +16,6 @@
     { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "Order now", "url": "https://mariascookieshop.square.site/s/order", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+    { "name": "Order now", "url": "/#order", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
   ]
 }
