@@ -215,6 +215,7 @@
         '<span class="mc-step"><button type="button" data-act="minus" data-x="' + x + '" aria-label="Remove one">&minus;</button><i>' + i.qty + '</i><button type="button" data-act="plus" data-x="' + x + '" aria-label="Add one"' + (canAdd(i) ? '' : ' disabled') + '>+</button></span></div>';
     }).join('') + '<button class="mc-alt" type="button" data-act="close">Add more cookies</button>' +
       (store.pickup ? '<div style="margin-top:6px">' + opt('pickup', 'Pick up in St. Cloud', 'Free. You choose the day and time.', true) + opt('usps', 'Ship by USPS', canShip() ? 'Ships ' + day(store.shipDate) + ', ' + where() : 'For boxes of 6 and 12', canShip()) + '</div>' : '') +
+      (method === 'usps' && !hasFree() ? '<p class="mc-tip">The box of 12 ships free.</p>' : '') +
       '<div class="mc-gift"><label><input type="checkbox" id="mc-gift"' + (gift.on ? ' checked' : '') + '><span><b>Make it a gift &middot; ' + usd(store.giftFee) + '</b><small>Gift packaging and a card with your message. One per order.</small></span></label>' +
       '<textarea id="mc-giftmsg" maxlength="200" aria-label="Gift message" placeholder="Write your message"' + (gift.on ? '' : ' hidden') + '>' + esc(gift.msg) + '</textarea></div>' +
       (method === 'usps' && !store.pickup ? '<div class="mc-ship"><span>Ships by USPS</span><b>' + day(store.shipDate) + '</b></div>' : '') +
@@ -249,7 +250,7 @@
     draw('Our policy', '<div class="mc-pol"><p>Short and clear. By placing an order, you agree to this.</p>' + [
       store.pickup ? ['Picking up', 'Pickup is by appointment in St. Cloud, every day from ' + (store.pickup ? hour(store.pickup.from) + ' to ' + hour(store.pickup.to) : '9 AM to 7 PM') + '. Choose your day and time at checkout and bring your order number. If you are running late or need another time, write to us that same day.'] : ['Meeting us in St. Cloud', 'Write to us by WhatsApp or text, (321) 310-2575, and we will agree on a day, a time and a meeting point in St. Cloud, where you come get your cookies. You pay before we meet. It has no shipping fee, and home delivery is by USPS only.'],
       ['When boxes ship', 'Boxes leave Monday to Thursday, on the first shipping day after your order. ' + (shopOpen() ? 'Your cart shows' : 'We will tell you') + ' the exact date. We pause on postal holidays.'],
-      ['Where we ship', 'Boxes of 6 and 12 travel by USPS ' + where() + '. Shipping is ' + usd(store.uspsFee) + ' per order.'],
+      ['Where we ship', 'Boxes of 6 and 12 travel by USPS ' + where() + '. Shipping is ' + usd(store.uspsFee) + ' per order, and it is free with a box of 12.'],
       ['Your address', 'We print the label exactly as you type it, so please check it twice. If a box comes back because of a wrong or incomplete address, we can send it again with a new shipping fee.'],
       ['Delays', 'Once USPS has your box, its arrival depends on them. Weather and holidays can add days. If you need it for a special date, order early.'],
       ['Lost or damaged boxes', 'Write to us within 48 hours of the delivery date with your order number, and a photo if the box arrived damaged. We will open a claim with USPS and follow it with you until there is an answer.'],
