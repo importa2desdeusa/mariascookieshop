@@ -98,3 +98,6 @@ body:not(.shop-open) .w-open,body.shop-open .w-chat,body:not(.shop-open) [data-t
 .menu .camp h1{color:#fff;font-size:31px;margin:14px 12px 4px}
 .menu .camp .lead{color:#fff;font-size:16px;margin:0 20px}
 @media (min-width:900px){.camp{padding-bottom:26px;border-radius:32px}.menu .camp h1{font-size:50px;margin-top:22px}.menu .camp .lead{font-size:20px}}
+/* Real photo of each box */
+.ph.bx{width:104px;height:138px;border-radius:16px}
+@media (min-width:900px){.ph.bx{width:150px;height:200px}#mc-menu .fl .ph{width:130px;height:130px}}
