@@ -150,7 +150,7 @@
   // ---- order screen: one row per box ----
   var cat = 'meet';
   function row(n, name, line, cost, act, label) {
-    return '<article class="it"><span class="ph bx"><img src="/fotos/caja-' + n + '.jpg" width="600" height="800" alt="Box of ' + n + ' cookies with a red ribbon"></span><div><h3>' + name + '</h3><p>' + line + '</p><b>' + cost + '</b></div><button type="button" ' + act + ' aria-label="' + label + ' ' + name + '">' + label + '</button></article>';
+    return '<article class="it"><span class="ph bx"><img src="/fotos/caja-' + n + '-navidad.jpg" width="600" height="800" alt="Box of ' + n + ' cookies with a red ribbon"></span><div><h3>' + name + '</h3><p>' + line + '</p><b>' + cost + '</b></div><button type="button" ' + act + ' aria-label="' + label + ' ' + name + '">' + label + '</button></article>';
   }
   function flavorRow(f, pick) {
     var l = left(f.id), q = pick ? box.n[f.id] || 0 : 0, out = l <= 0;
