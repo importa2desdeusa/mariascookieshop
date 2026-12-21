@@ -101,3 +101,6 @@ body:not(.shop-open) .w-open,body.shop-open .w-chat,body:not(.shop-open) [data-t
 /* Real photo of each box */
 .ph.bx{width:104px;height:138px;border-radius:16px}
 @media (min-width:900px){.ph.bx{width:150px;height:200px}#mc-menu .fl .ph{width:130px;height:130px}}
+/* Flavor photos */
+#mc-menu .fl .ph{width:104px;height:104px;border-radius:16px;background:#fff}
+@media (min-width:900px){#mc-menu .fl .ph{width:150px;height:150px}}
