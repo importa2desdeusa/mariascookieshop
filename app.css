@@ -91,3 +91,10 @@ body:not(.shop-open) .w-open,body.shop-open .w-chat,body:not(.shop-open) [data-t
 #mc-menu .mb-oven{padding:18px 16px;margin:0 0 12px}
 #mc-menu .mb-oven h3{font-size:22px;margin-bottom:4px}
 #mc-menu .mb-oven p{font-size:15px;line-height:1.4}
+
+/* Weekly campaign banner at the top of the order screen */
+.camp{border-radius:24px;overflow:hidden;background:var(--red);color:#fff;padding-bottom:16px;margin-bottom:4px}
+.camp img{display:block;width:100%;height:auto}
+.menu .camp h1{color:#fff;font-size:31px;margin:14px 12px 4px}
+.menu .camp .lead{color:#fff;font-size:16px;margin:0 20px}
+@media (min-width:900px){.camp{padding-bottom:26px;border-radius:32px}.menu .camp h1{font-size:50px;margin-top:22px}.menu .camp .lead{font-size:20px}}

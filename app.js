@@ -97,9 +97,9 @@
   function where() { return store.states.length > 1 ? 'anywhere in the U.S. and Puerto Rico' : 'anywhere in Florida'; }
   function boxes() { return store.products.filter(function (p) { return p.has_flavors && (store.pickup ? p.cookies > 1 || method === 'pickup' : p.ships); }); }
   // Small orders are arranged by chat with Maria.
-  var PHONE = '13213102575', few = 3;
+  var PHONE = '13213102575', few = 6;
   function chatLinks(text) {
-    var HELLO = "Hi! I'd love to order " + few + (few > 1 ? ' cookies' : ' cookie') + ' and meet you in St. Cloud. Which flavors do you have, and when can we meet?';
+    var HELLO = "Hi! I'd love a Christmas box of " + few + ' ($' + localTotal(few) / 100 + '), and to meet you in St. Cloud or Lake Nona. Which flavors do you have, and when can we meet?';
     HELLO = text || HELLO;
     return '<a class="mc-go chat" target="_blank" rel="noopener" href="https://wa.me/' + PHONE + '?text=' + encodeURIComponent(HELLO) + '">WhatsApp</a><a class="mc-go chat alt" href="sms:+' + PHONE + '?&body=' + encodeURIComponent(HELLO) + '">Text us</a>';
   }
@@ -148,7 +148,7 @@
   }
 
   // ---- order screen: one row per box ----
-  var cat = 'boxes';
+  var cat = 'meet';
   function pic(n) {
     var s = ''; for (var i = 0; i < n; i++) s += '<i></i>';
     return '<span class="pk p' + n + '" aria-hidden="true">' + s + '</span>';
@@ -175,12 +175,12 @@
     document.body.classList.toggle('shop-open', shopOpen());
     tidyBox();
     var mail = cat === 'boxes';
-    put($('mc-menu'), '<div class="cats" role="group" aria-label="How you get them">' + [['boxes', 'Boxes by mail'], ['meet', 'Meet us in St. Cloud']].map(function (c) {
+    put($('mc-menu'), '<div class="cats" role="group" aria-label="How you get them">' + [['meet', 'Meet us near you'], ['boxes', 'Boxes by mail']].map(function (c) {
       return '<button type="button" data-do="cat" data-id="' + c[0] + '" aria-pressed="' + (cat === c[0]) + '">' + c[1] + '</button>';
-    }).join('') + '</div>' + (shopOpen() ? '' : '<div class="mb-oven"><h3>A fresh batch is in the oven</h3><p>This week\'s flavors are coming out soon. Choose how many you want and write to us to save yours.</p></div>') + (mail ? boxes().map(function (b) {
+    }).join('') + '</div>' + (shopOpen() ? '' : '<div class="mb-oven"><h3>A fresh batch is in the oven</h3><p>This week\'s flavors are coming out soon. Choose how many you want and write to us to save yours.</p></div>') + (mail ? '<p class="mc-tip" style="margin:0 0 12px">Next shipping day: <b>' + day(store.shipDate) + '</b>. The post office is busy this week, so your box may arrive after Christmas. Need it sooner? Meet us in St. Cloud or Lake Nona.</p>' + boxes().map(function (b) {
       return row(b.cookies, 'Box of ' + b.cookies, 'Choose your ' + b.cookies + ' cookies. ' + (b.ship_included ? 'Free shipping.' : '$' + store.uspsFee / 100 + ' USPS shipping.'), '$' + b.price_cents / 100, 'data-do="build" data-sku="' + b.sku + '"', shopOpen() ? 'Build' : 'Order');
-    }).join('') : [1, 3, 6, 12].map(function (n) {
-      return row(n, n === 1 ? '1 cookie' : 'Box of ' + n, 'Zero shipping. We agree on a day and a meeting point.', '$' + localTotal(n) / 100, 'data-do="meet" data-id="' + n + '"', 'Order');
+    }).join('') : [3, 6, 12].map(function (n) {
+      return row(n, 'Box of ' + n, 'Tied with a red ribbon, ready to give.', '$' + localTotal(n) / 100, 'data-do="meet" data-id="' + n + '"', 'Order');
     }).join('')) + (shopOpen() && store.flavors.length ? '<h2 class="serif">This week\'s flavors</h2>' + store.flavors.map(function (f) { return flavorRow(f); }).join('') : ''));
     var w = document.querySelector('[data-where]'); if (w) w.textContent = where();
     drawBar();
@@ -284,8 +284,8 @@
     }, 0);
   }
   views.chat = function () {
-    draw('Meet us in St. Cloud', '<p class="mc-tip" style="margin:0 0 16px"><b>No shipping to pay.</b> Write to us, we agree on a day and a meeting point in St. Cloud, and you come get your cookies.</p><p class="mc-note">How many would you like?</p><div class="mc-few" role="radiogroup" aria-label="How many cookies">' + [1, 2, 3, 4, 5, 6, 12].map(function (n) { return '<button type="button" role="radio" aria-checked="' + (n === few) + '" data-act="few" data-x="' + n + '">' + n + '</button>'; }).join('') + '</div>' +
-      '<div class="mc-sum s"><span>Meet up in St. Cloud</span><span>Free</span></div><div class="mc-sum"><span>Total</span><b>' + usd(localTotal(few)) + '</b></div>' +
+    draw('Meet us near you', '<p class="mc-tip" style="margin:0 0 16px"><b>No shipping to pay.</b> Write to us, we agree on a day and a meeting point in St. Cloud or Lake Nona, and you come get your cookies.</p><p class="mc-note">Which box would you like?</p><div class="mc-few" role="radiogroup" aria-label="Box size" style="grid-template-columns:repeat(3,1fr)">' + [3, 6, 12].map(function (n) { return '<button type="button" role="radio" aria-checked="' + (n === few) + '" data-act="few" data-x="' + n + '">' + n + '</button>'; }).join('') + '</div>' +
+      '<div class="mc-sum s"><span>Meet up in St. Cloud or Lake Nona</span><span>Free</span></div><div class="mc-sum"><span>Total</span><b>' + usd(localTotal(few)) + '</b></div>' +
       '<div class="mc-chat">' + chatLinks() + '</div><p class="mc-note c">We will answer with the flavors, the time and the meeting point.</p>');
   };
 
@@ -298,7 +298,7 @@
   // ---- shipping policy ----
   views.policy = function () {
     draw('Our policy', '<div class="mc-pol"><p>Short and clear. By placing an order, you agree to this.</p>' + [
-      store.pickup ? ['Picking up', 'Pickup is by appointment in St. Cloud, every day from ' + (store.pickup ? hour(store.pickup.from) + ' to ' + hour(store.pickup.to) : '9 AM to 7 PM') + '. Choose your day and time at checkout and bring your order number. If you are running late or need another time, write to us that same day.'] : ['Meeting us in St. Cloud', 'Write to us by WhatsApp or text, (321) 310-2575, and we will agree on a day, a time and a meeting point in St. Cloud, where you come get your cookies. You pay before we meet. It has no shipping fee, and home delivery is by USPS only.'],
+      store.pickup ? ['Picking up', 'Pickup is by appointment in St. Cloud, every day from ' + (store.pickup ? hour(store.pickup.from) + ' to ' + hour(store.pickup.to) : '9 AM to 7 PM') + '. Choose your day and time at checkout and bring your order number. If you are running late or need another time, write to us that same day.'] : ['Meeting us near you', 'Write to us by WhatsApp or text, (321) 310-2575, and we will agree on a day, a time and a meeting point in St. Cloud or Lake Nona, where you come get your cookies. You pay before we meet. It has no shipping fee, and home delivery is by USPS only.'],
       ['When boxes ship', 'Boxes leave Monday to Thursday, on the first shipping day after your order. ' + (shopOpen() ? 'Your cart shows' : 'We will tell you') + ' the exact date. We pause on postal holidays.'],
       ['Where we ship', 'Boxes of 6 and 12 travel by USPS ' + where() + '. Shipping is ' + usd(store.uspsFee) + ' per order, and it is free with a box of 12.'],
       ['Your address', 'We print the label exactly as you type it, so please check it twice. If a box comes back because of a wrong or incomplete address, we can send it again with a new shipping fee.'],
