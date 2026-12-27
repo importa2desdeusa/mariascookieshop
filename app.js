@@ -99,7 +99,7 @@
   // Small orders are arranged by chat with Maria.
   var PHONE = '13213102575', few = 6;
   function chatLinks(text) {
-    var HELLO = "Hi! I'd love a Christmas box of " + few + ' ($' + localTotal(few) / 100 + '), and to meet you in St. Cloud or Lake Nona. Which flavors do you have, and when can we meet?';
+    var HELLO = "Hi! I'd love a New Year box of " + few + ' ($' + localTotal(few) / 100 + '), and to meet you in St. Cloud or Lake Nona. Which flavors do you have, and when can we meet?';
     HELLO = text || HELLO;
     return '<a class="mc-go chat" target="_blank" rel="noopener" href="https://wa.me/' + PHONE + '?text=' + encodeURIComponent(HELLO) + '">WhatsApp</a><a class="mc-go chat alt" href="sms:+' + PHONE + '?&body=' + encodeURIComponent(HELLO) + '">Text us</a>';
   }
@@ -150,7 +150,7 @@
   // ---- order screen: one row per box ----
   var cat = 'meet';
   function row(n, name, line, cost, act, label) {
-    return '<article class="it"><span class="ph bx"><img src="/fotos/caja-' + n + '-navidad.jpg" width="600" height="800" alt="Box of ' + n + ' cookies with a red ribbon"></span><div><h3>' + name + '</h3><p>' + line + '</p><b>' + cost + '</b></div><button type="button" ' + act + ' aria-label="' + label + ' ' + name + '">' + label + '</button></article>';
+    return '<article class="it"><span class="ph bx"><img src="/fotos/caja-' + n + '-dorada.jpg" width="600" height="800" alt="Box of ' + n + ' cookies with a gold ribbon"></span><div><h3>' + name + '</h3><p>' + line + '</p><b>' + cost + '</b></div><button type="button" ' + act + ' aria-label="' + label + ' ' + name + '">' + label + '</button></article>';
   }
   function flavorRow(f, pick) {
     var l = left(f.id), q = pick ? box.n[f.id] || 0 : 0, out = l <= 0;
@@ -173,10 +173,10 @@
     var mail = cat === 'boxes';
     put($('mc-menu'), '<div class="cats" role="group" aria-label="How you get them">' + [['meet', 'Meet us near you'], ['boxes', 'Boxes by mail']].map(function (c) {
       return '<button type="button" data-do="cat" data-id="' + c[0] + '" aria-pressed="' + (cat === c[0]) + '">' + c[1] + '</button>';
-    }).join('') + '</div>' + (shopOpen() ? '' : '<div class="mb-oven"><h3>A fresh batch is in the oven</h3><p>This week\'s flavors are coming out soon. Choose how many you want and write to us to save yours.</p></div>') + (mail ? '<p class="mc-tip" style="margin:0 0 12px">Next shipping day: <b>' + day(store.shipDate) + '</b>. The post office is busy this week, so your box may arrive after Christmas. Need it sooner? Meet us in St. Cloud or Lake Nona.</p>' + boxes().map(function (b) {
+    }).join('') + '</div>' + (shopOpen() ? '' : '<div class="mb-oven"><h3>A fresh batch is in the oven</h3><p>This week\'s flavors are coming out soon. Choose how many you want and write to us to save yours.</p></div>') + (mail ? '<p class="mc-tip" style="margin:0 0 12px">Next shipping day: <b>' + day(store.shipDate) + '</b>. The post office is busy this week, so your box may arrive after New Year\'s Day. Need it sooner? Meet us in St. Cloud or Lake Nona.</p>' + boxes().map(function (b) {
       return row(b.cookies, 'Box of ' + b.cookies, 'Choose your ' + b.cookies + ' cookies. ' + (b.ship_included ? 'Free shipping.' : '$' + store.uspsFee / 100 + ' USPS shipping.'), '$' + b.price_cents / 100, 'data-do="build" data-sku="' + b.sku + '"', shopOpen() ? 'Build' : 'Order');
     }).join('') : [3, 6, 12].map(function (n) {
-      return row(n, 'Box of ' + n, 'Tied with a red ribbon, ready to give.', '$' + localTotal(n) / 100, 'data-do="meet" data-id="' + n + '"', 'Order');
+      return row(n, 'Box of ' + n, 'Tied with a gold ribbon, ready to share.', '$' + localTotal(n) / 100, 'data-do="meet" data-id="' + n + '"', 'Order');
     }).join('')) + (shopOpen() && store.flavors.length ? '<h2 class="serif">This week\'s flavors</h2>' + store.flavors.map(function (f) { return flavorRow(f); }).join('') : ''));
     var w = document.querySelector('[data-where]'); if (w) w.textContent = where();
     drawBar();
